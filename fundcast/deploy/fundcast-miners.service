@@ -1,0 +1,15 @@
+[Unit]
+Description=Fundcast miners (Bittensor testnet)
+After=network-online.target
+
+[Service]
+WorkingDirectory=/root/fundcast/app
+EnvironmentFile=/root/fundcast/netuid.env
+ExecStart=/root/fundcast/.venv/bin/python -u miners.py --netuid ${NETUID}
+Restart=always
+RestartSec=30
+MemoryMax=400M
+CPUQuota=50%
+
+[Install]
+WantedBy=multi-user.target

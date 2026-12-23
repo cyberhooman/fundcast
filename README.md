@@ -12,7 +12,7 @@ A trader is about to open a $100,000 short in SOL to collect funding, and the on
 
 Funding is the fee longs and shorts pay each other on a perp. Hyperliquid charges it every hour. People short a coin and hold the same coin on the side just to collect it.
 
-It does not always go their way. SOL paid the wrong way for 22 days in a row, from 29 January to 19 February 2026. A $10 million short paid $127,228 over those days instead of earning. Over the last year a short on these ten coins paid in 20.6% of all 24 hour windows.
+It does not always go their way. SOL paid the wrong way for 22 days in a row, from 29 January to 19 February 2026. A $10 million short paid $127,228 over those days instead of earning. Over the last year a short on these ten coins paid instead of earning in 20.6% of all 24 hour windows.
 
 I tested the last hourly payment as a guess for the next 24 hours. Over two years and 173,550 forecasts its error is 13.2% bigger than the error of a plain 24 hour average. The script is `research/claims.py`.
 
@@ -32,7 +32,7 @@ You need no wallet for any of these.
 
 - Subnet 667 has run on the Bittensor testnet since 3 December. My 7 miners send a sealed forecast every hour.
 - The feed made 4,240 calls that already came true. Its error is 14.7% smaller than the plain 24 hour average. The 8 in 10 range held 90% of the time.
-- Nobody is paid right now. I found out on 23 December that a miner that always answers 0 could get paid under my old rules. I made the free forecast better and the rules stricter, and none of my first miners is good enough for that. So the pay is burned, and the feed is the free forecast. The record above is that free forecast worked out again for every hour since 4 December.
+- Nobody is paid right now. I found out on 23 December that a miner that always answers 0 could get paid under my old rules. I made the free forecast better and the rules stricter, and none of my first miners is good enough for that. So the pay is burned, and the feed is the free forecast. The 4,240 calls are that free forecast, worked out again for every hour since 4 December.
 - My newest miner, honest3, started the same day. It is in its trial and can be paid from about 29 December.
 
 ![How often the range was right, and the error day by day](assets/record.png)

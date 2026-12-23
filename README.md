@@ -31,6 +31,7 @@ You need no wallet for any of these.
 ## Where it stands on 23 December 2026
 
 - Subnet 667 has run on the Bittensor testnet since 3 December. My 7 miners send a sealed forecast every hour.
+- The track record on the page is worked out again every hour, for every hour since the start. The job stops if one of them no longer matches what my validator paid out.
 - The feed made 4,240 calls that already came true. Its error is 14.7% smaller than the plain 24 hour average. The 8 in 10 range held 90% of the time.
 - Nobody is paid right now. I found out on 23 December that a miner that always answers 0 could get paid under my old rules. I made the free forecast better and the rules stricter, and none of my first miners is good enough for that. So the pay is burned, and the feed is the free forecast. The 4,240 calls are that free forecast, worked out again for every hour since 4 December.
 - My newest miner, honest3, started the same day. It is in its trial and can be paid from about 29 December.

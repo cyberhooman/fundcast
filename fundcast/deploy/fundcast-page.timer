@@ -1,0 +1,9 @@
+[Unit]
+Description=Fundcast page data, every hour after the scores are settled
+
+[Timer]
+OnCalendar=*:40
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

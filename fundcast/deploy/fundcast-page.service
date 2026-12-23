@@ -1,0 +1,20 @@
+[Unit]
+Description=Fundcast page data: settle every window again, then send the result to the page
+After=network-online.target
+ConditionPathExists=/root/fundcast/blob.env
+
+[Service]
+Type=oneshot
+WorkingDirectory=/root/fundcast/app
+EnvironmentFile=/root/fundcast/blob.env
+ExecStart=/root/fundcast/.venv/bin/python -B publish.py --ledger data/ledger.json --out /root/fundcast/page/data.json --rivals /root/fundcast/page/rivals.json --funding /root/fundcast/page/funding.json
+ExecStart=/root/fundcast/.venv/bin/python -B push_page.py /root/fundcast/page/data.json
+TimeoutStartSec=900
+MemoryMax=400M
+CPUQuota=50%
+Nice=10
+# This job needs no wallet. It runs as a user without rights, so it cannot open the wallet folder (root only),
+# and it can only write in its own folder, which belongs to that user.
+User=nobody
+Group=nogroup
+NoNewPrivileges=yes

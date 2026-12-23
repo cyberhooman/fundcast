@@ -429,7 +429,10 @@ for(const pre of document.querySelectorAll('pre')){ // one line per command, so 
 }
 let W0=innerWidth,rt;addEventListener('resize',()=>{if(innerWidth==W0)return;W0=innerWidth;clearTimeout(rt);rt=setTimeout(()=>{chart();record()},120)});
 record();miners();ready();load();
-fetch('data.json',{cache:'no-store',signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw Error('data.json '+r.status);return r.json()}).then(d=>{
+// The server writes a new record every hour to this store. The copy that came with the page is the spare.
+const getSaved=(u,ms)=>fetch(u,{cache:'no-store',signal:AbortSignal.timeout(ms)}).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.json()}).then(d=>{if(!d.record||!d.updated)throw Error(u+' is not a record');return d}),
+  spareFile=getSaved('data.json',15000),hourFile=getSaved('https://rf4xjmbxebiwf5h5.public.blob.vercel-storage.com/data.json',6000);spareFile.catch(()=>{});
+hourFile.then(d=>spareFile.then(x=>x.updated>d.updated?x:d,()=>d),e=>{console.warn(e.message);return spareFile}).then(d=>{
   const {forecast,window:w,...rest}=d;Object.assign(D,rest);if(forecast)D.saved={w,f:forecast};S.file='ok';
 },e=>{console.warn(e.message);S.file='failed'}).then(()=>{join();draw();record();miners();ready()});
 document.fonts?.addEventListener('loadingdone',()=>{chart();record()});

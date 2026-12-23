@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fundcast: tomorrow's Hyperliquid funding, as a range</title>
+<meta name="description" content="What funding should pay or cost your Hyperliquid short or long over the next 24 hours, as a range. A new forecast goes on the Bittensor chain every hour (testnet, subnet 667).">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fundcast">
+<meta property="og:title" content="What will your Hyperliquid short pay you tomorrow?">
+<meta property="og:description" content="The next 24 hours of funding on ten coins, as a range. A new forecast every hour on Bittensor subnet 667 (testnet).">
+<!-- PUBLIC ADDRESS: this is the only line that holds it. A share picture needs the full address, so change it here when the page gets its own. X and the others read these og: lines too. -->
+<meta property="og:image" content="https://fundcast-667.vercel.app/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fundcast. What will your Hyperliquid short pay you tomorrow? A chart of past funding ends in a green range for the next 24 hours.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- media="print" keeps a slow font server from holding back the page -->
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{--bg:#fff;--soft:#f2f5f7;--ink:#10161c;--mute:#55616d;--line:#d9e0e6;--edge:#75828f;--wait:#e6ebef;--in:#0a7355;--in2:#8fd0bb;--in3:#d6efe6;--out:#b93a0b;--out2:#f0b195;--out3:#fbe6dc;--key:#1b3fd6;color-scheme:light}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Schibsted Grotesk",system-ui,sans-serif}
+.w{max-width:1120px;margin:0 auto;padding-inline:24px}
+a{color:inherit}h1,h2,h3{line-height:1.08;letter-spacing:-.022em;margin:0;text-wrap:balance}
+:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+.skip{position:absolute;left:12px;top:-60px;z-index:9;background:var(--ink);color:#fff;padding:10px 14px;border-radius:8px}.skip:focus{top:10px}
+.pos{color:var(--in)}.neg{color:var(--out)}
+.ph{display:inline-block;height:.72em;border-radius:5px;background:var(--wait);vertical-align:baseline}
+
+header{position:sticky;top:0;z-index:5;background:#fffffff2;border-bottom:1px solid var(--line)}
+header .w{display:flex;align-items:center;gap:26px;height:60px}
+.logo{font-weight:800;font-size:19px;letter-spacing:-.02em;text-decoration:none;display:flex;gap:9px;align-items:center}
+.logo i{width:20px;height:14px;border-radius:3px;background:linear-gradient(var(--in3) 0 22%,var(--in2) 22% 42%,var(--in) 42% 58%,var(--in2) 58% 78%,var(--in3) 78%)}
+nav{display:flex;gap:22px;margin-right:auto;font-size:15px}nav a{text-decoration:none;color:var(--mute);white-space:nowrap}nav a:hover{color:var(--ink)}
+.btn{display:inline-block;font-family:inherit;font-weight:600;font-size:15px;line-height:1;background:var(--ink);color:#fff;border:0;border-radius:8px;padding:12px 16px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#2a343e}.btn[disabled]{background:var(--mute);cursor:default}
+.lnk{font:inherit;font-weight:600;color:var(--ink);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+.hero{padding-block:40px 26px}.hero h1{font-size:clamp(36px,4.6vw,56px);font-weight:800}
+.hero p{font-size:19px;color:var(--mute);max-width:74ch;margin:14px 0 0}
+.panel{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;padding:14px 18px;background:var(--soft);border-bottom:1px solid var(--line)}
+.coins,.side{display:flex;gap:4px;flex-wrap:wrap}.coins button,.side button{font-family:inherit;font-weight:600;font-size:14px;line-height:1;border:0;background:none;padding:10px;border-radius:7px;cursor:pointer;color:var(--mute)}
+.coins button:hover,.side button:hover{color:var(--ink)}.coins button[aria-pressed=true],.side button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
+.size{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;margin-left:auto}
+.size input{font-family:inherit;font-weight:600;font-size:16px;width:122px;padding:7px 10px;border:1px solid var(--edge);border-radius:7px;background:#fff;color:var(--ink)}
+.ans{display:grid;grid-template-columns:minmax(300px,5fr) 7fr}
+.say{display:flex;flex-direction:column;padding:26px 14px 22px 22px;min-width:0}
+.say .l{color:var(--mute);margin:0;text-wrap:balance}.big{font-size:clamp(60px,7.4vw,88px);font-weight:800;letter-spacing:-.04em;line-height:1;margin:10px 0 12px}
+.say .r{font-size:19px;line-height:1.4;font-weight:500;margin:0;text-wrap:balance}
+.say dl{margin:auto 0 0;padding-top:22px;font-size:15px}.say dl div{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--line)}.say dl div:last-child{padding-bottom:0}.say dt{color:var(--mute)}.say dd{margin:0;font-weight:600;text-align:right;white-space:nowrap}
+.chart{position:relative;padding:18px 14px 8px 6px;min-width:0;min-height:390px}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{font:500 12.5px "Schibsted Grotesk",system-ui,sans-serif;fill:var(--mute)}
+.chart svg{touch-action:pan-y}
+.tip{position:absolute;top:36px;left:0;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;line-height:1.35;padding:6px 9px;border-radius:6px;opacity:0;white-space:nowrap}
+.stamp{font-size:14.5px;color:var(--mute);margin:12px 2px 38px;min-height:1.55em}
+
+section{padding:60px 0;border-top:1px solid var(--line)}section h2{font-size:clamp(29px,3.6vw,40px);font-weight:800}
+section .lead{color:var(--mute);max-width:64ch;margin:12px 0 26px}.lead+.lead{margin-top:-14px}
+.note{font-size:14.5px;color:var(--mute);margin:14px 0 0;max-width:105ch}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+thead th{font-weight:500;color:var(--mute);font-size:14px;line-height:1.3;text-align:left;vertical-align:bottom;padding:8px 14px 9px 0;border-bottom:1px solid var(--line)}
+td,tbody th{padding:11px 14px 11px 0;border-bottom:1px solid var(--line);vertical-align:middle;text-align:left;font-weight:400}tbody th{font-weight:700}
+.n{text-align:right!important}tr>:last-child{padding-right:0}td b{font-weight:700}
+.tag{font-size:13px;font-weight:400;color:var(--mute);display:block}
+#tbl tbody td{white-space:nowrap}#tbl .bar{width:44%;padding:0 26px 0 30px}#tbl .bar svg{height:45px}
+#tbl thead .bar{padding-block:8px 9px}#tbl thead .bar div{position:relative}#tbl thead .bar div.r{text-align:right}#tbl thead i{position:absolute;top:0;font-style:normal;transform:translateX(-50%)}
+
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:0 0 40px}.three div{display:flex;flex-direction:column}.three b{font-size:52px;font-weight:800;letter-spacing:-.035em;line-height:1.05}.three span{color:var(--mute);font-size:15.5px;max-width:32ch;margin-top:8px}
+#daily{min-height:264px}#daily p{font-size:15.5px;margin:0 0 14px;color:var(--mute);max-width:80ch}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink);margin:36px 0 0;padding:0;list-style:none}
+.steps li{padding:20px 26px 0 0;position:relative}.steps li:before{content:"";position:absolute;top:-7px;left:0;width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.steps .t{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 4px}.steps h3{font-size:22px;font-weight:700;margin-bottom:8px}.steps p{margin:0;color:var(--mute);font-size:15.5px}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:34px 48px;margin-top:38px}.two>div{min-width:0}.two h3{font-size:19px;font-weight:700;line-height:1.25;margin-bottom:10px}.two p,.two li{color:var(--mute);font-size:15.5px;margin:0 0 8px}.two li{padding-left:2px}.two ul{margin:0;padding-left:18px}
+code,pre{font-family:ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;font-size:14px}code{color:var(--ink)}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+pre span{display:block;padding-left:1.4em;text-indent:-1.4em}pre span+span{margin-top:4px}pre i{font-style:normal;display:inline-block;max-width:100%;text-indent:0}
+.code{position:relative}.copy{position:absolute;right:0;bottom:calc(100% + 5px);font-size:14px;padding:4px 0 4px 8px}
+
+.two .note{font-size:14.5px;margin-top:12px}.two a{color:var(--ink)}#boros{margin-top:56px}
+.hole{font-size:15px}.hole th[scope=row],.err th[scope=row]{font-weight:500}.hole td{white-space:nowrap}.hole{table-layout:fixed}.hole thead th.n{width:17%}.wide{grid-column:1/-1}.wide>p,.wide>ul{max-width:70ch}.scroll{overflow-x:auto}.five thead th.n{width:12.5%}.five{min-width:600px}.five .hd th{font-weight:500;color:var(--mute);font-size:14px;line-height:1.3;padding:26px 14px 9px 0;vertical-align:bottom}.five .hd th:last-child{padding-right:0}
+.err .b{width:46%;padding-right:18px}@media(max-width:820px){.err .b{width:34%;padding-right:12px}}.err i{display:block;height:14px;background:#c3ccd4}.err tbody tr:first-child i{background:var(--ink)}
+
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:22px}.run p{margin:0;font-size:15.5px;color:var(--mute)}
+.verdict{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin:0 0 12px}.verdict:empty{display:none}
+#runtbl td.wait{color:var(--mute)}
+
+footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);font-size:15px}footer p{margin:0;max-width:74ch}footer .f{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 14px;padding:0;list-style:none}footer .f a{display:inline-block;padding:4px 0}
+
+@media(max-width:960px){nav{display:none}.logo{margin-right:auto}.size{margin-left:0}}
+@media(max-width:820px){
+.w{padding-inline:18px}.hero{padding-block:26px 22px}.hero p{font-size:17px}section{padding:44px 0}
+.ctl{padding:12px;gap:12px}.coins{display:grid;grid-template-columns:repeat(5,1fr);width:100%}.coins button{padding:11px 0}.side button{padding:11px 10px}.size{margin-left:auto}.size input{width:114px;padding-inline:8px}
+.ans{grid-template-columns:1fr}.say{padding:20px 16px 6px}.say dl{padding-top:18px}.chart{padding:16px 10px 6px 4px;min-height:284px}
+.three{grid-template-columns:1fr;gap:18px;margin-bottom:32px}.three div{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center}.three b{font-size:40px}.three span{margin:0;font-size:15px;line-height:1.4}
+.two{grid-template-columns:1fr}
+.steps{grid-template-columns:1fr;border-top:0;border-left:2px solid var(--ink);margin:30px 0 0 6px}.steps li{padding:0 0 26px 22px}.steps li:last-child{padding-bottom:0}.steps li:before{top:4px;left:-7px}
+/* the two long tables turn into one small block per row */
+.stack,.stack tbody{display:block}.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.stack tbody tr{display:grid;border-bottom:1px solid var(--line);padding:14px 0}.stack tbody tr:first-child{border-top:1px solid var(--line)}
+.stack td,.stack tbody th{display:block;border:0;padding:0}
+.stack td[data-l]:before{content:attr(data-l) " ";color:var(--mute);font-weight:400}
+#tbl tbody tr{grid-template-columns:auto auto auto;justify-content:space-between;gap:0 12px;padding:11px 0}#tbl tbody th{grid-column:1/3;font-size:18px}#tbl tbody .f{font-size:18px}#tbl .bar{grid-column:1/-1;width:auto;padding:0}#tbl .bar svg{height:34px}#tbl .s{font-size:14px;text-align:left!important;white-space:normal}#tbl .s:last-child{text-align:right!important}
+#miners tbody tr{grid-template-columns:1fr auto;gap:4px 14px}#miners .share{grid-row:1;grid-column:2;font-size:18px}#miners .share:before{font-size:14px}#miners td:not(.share){grid-column:1/-1}#miners td[data-l]:not(.share){display:flex;gap:12px;font-size:15px}#miners td[data-l]:not(.share):before{flex:1;text-align:left}
+#runtbl{font-size:15px}#runtbl tbody th{white-space:nowrap}#runtbl thead th{font-size:13px}#runtbl td,#runtbl th{padding-right:8px}#runtbl tr>:last-child{padding-right:0}
+.verdict{font-size:23px}pre{font-size:13px;padding:13px 14px}
+}
+@media(max-width:370px){.size{margin-left:0}#runtbl{font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#top">Skip to the forecast</a>
+<header><div class="w"><a class="logo" href="#top"><i></i>Fundcast</a>
+<nav aria-label="On this page"><a href="#all">All coins</a><a href="#record">Track record</a><a href="#paid">Who gets paid</a><a href="#check">Check it</a><a href="#how">How it works</a><a href="https://github.com/cyberhooman/fundcast">GitHub</a></nav>
+<a class="btn" href="#mine">Mine on subnet 667</a></div></header>
+<main id="top" tabindex="-1" style="outline:0">
+<div class="w hero">
+<h1>What will your <span id="hs">short</span> pay you tomorrow?</h1>
+<p>For anyone holding a Hyperliquid perp: the next 24 hours of funding, forecast as a range. A new one goes on the Bittensor chain every hour, and miners on subnet 667 earn only when they make it better.</p>
+</div>
+<div class="w">
+<div class="panel" id="panel" aria-busy="true">
+<div class="ctl"><div class="coins" id="coins" role="group" aria-label="Coin"></div>
+<div class="side" id="side" role="group" aria-label="Side"><button type="button" data-s="1" aria-pressed="true">Short</button><button type="button" data-s="-1" aria-pressed="false">Long</button></div>
+<label class="size">Position $<input id="size" inputmode="decimal" autocomplete="off" value="100,000" aria-label="Position size in dollars"></label></div>
+<div class="ans"><div class="say"><p class="l" id="l1"></p><div class="big" id="big"></div><p class="r" id="l2"></p><dl id="dl"></dl></div>
+<div class="chart" id="chart"><div class="tip" id="tip"></div></div></div>
+</div>
+<p class="stamp"><span id="stamp" role="status"></span> <button type="button" class="lnk" id="again" hidden>Try again</button></p>
+<p class="sr" id="said" role="status"></p>
+<noscript><p>This page reads the forecast from the Bittensor chain with JavaScript. Turn it on to see the numbers.</p></noscript>
+</div>
+<section id="all"><div class="w"><h2>All ten coins, best paid first</h2><p class="lead" id="alllead"></p><table id="tbl" class="stack"></table></div></section>
+<section id="record"><div class="w"><h2>How often it was right</h2><p class="lead" id="reclead"></p><div class="three" id="three"></div><div id="daily"></div><p class="note">I picked the recipe of the free forecast on 23 December, after testing it on data that includes these days. So the days before 23 December are worked out again, not forecasts from back then.</p>
+<div class="two" id="boros"><div><h3>Compared with a market</h3><p><a href="https://boros.pendle.finance">Boros</a> is a market where people trade Hyperliquid funding with real money. I took 69 of its markets that ended between October 2025 and November 2026, and compared its price 24 hours before the end with what my models say at that same hour.</p><p>Boros came closest on average, with honest3 right behind it. honest3 was the closer one on 8 of the 14 dates these markets ended on, so the two are too close to tell apart.</p><p>This flatters honest3 a little, because I chose its inputs on data from the same months. Its 8 in 10 range held only 71% of the time on these 69 markets, so it was too narrow.</p><p>What Boros does not give you is a range, a new 24 hours every hour, and most of these coins. On 23 December it had Hyperliquid markets open for three of the ten, BTC, ETH and HYPE.</p></div>
+<div><table class="err"><thead><tr><th scope="col" colspan="2">Forecast, 24 hours before the end<th scope="col" class="n" style="white-space:nowrap">Average error</tr></thead><tbody><tr><th scope="row">Boros<span class=tag>the market price</span><td class="b"><i style="width:68.3%"></i><td class="n">3.34</tr><tr><th scope="row">honest3<span class=tag>my newest miner</span><td class="b"><i style="width:69.1%"></i><td class="n">3.38</tr><tr><th scope="row">my free forecast<span class=tag>no miner in it</span><td class="b"><i style="width:73.8%"></i><td class="n">3.61</tr><tr><th scope="row">honest2<span class=tag>my older miner</span><td class="b"><i style="width:78.9%"></i><td class="n">3.86</tr><tr><th scope="row">plain 24 hour average<td class="b"><i style="width:85.5%"></i><td class="n">4.18</tr><tr><th scope="row">last payment<td class="b"><i style="width:100.0%"></i><td class="n">4.89</tr></tbody></table><p class="note">In percentage points a year, so 3.34 means the forecast was off by 3.34 points on average. Lower is better. The script is <code>research/boros_test.py</code>.</p></div></div></div></section>
+<section id="paid"><div class="w"><h2>Who gets paid</h2><div id="paidlead"></div><table id="miners" class="stack"></table>
+<div class="two"><div><h3>The rules</h3><ul><li>To join, a newcomer must have sent at least 120 of the last 240 hours. It must also cut another 4% of the free forecast's error, on top of what the paid miners already cut.</li><li>A newcomer must also add at least 2% to each simple answer anyone can work out: the 24 hour, 72 hour and 7 day averages, and the usual range of the last 30 days. A paid miner that falls back to one of those simple answers earns nothing.</li><li>The feed starts as the free forecast. The validator mixes the miners in one by one, and the one that adds most by itself goes first. It works out how much of each miner to use, and how wide its range should be, so that the error falls the most. The pay is the error each one cuts.</li><li>Miners are compared two by two. One that adds less than 0.3% to what the other already showed is a follower and gets nothing.</li><li>A paid miner that has not helped over the last 10 days earns nothing. After 72 hours of that it loses its place.</li><li>Splitting one good model over more keys never earned more than the best single key in my tests.</li></ul></div>
+<div><h3>Cheats that earned 0%</h3><p>Each one was played on 30 days of real funding, with honest3 as the paid miner. You can run them again with <code>python test_rules.py</code>.</p><ul><li>Copying the paid miner</li><li>Copying it with one number moved 1%</li><li>Copying it 2% higher</li><li>Copying it and adding the newest public funding</li><li>Copying it on 20 keys with noise</li><li>Running honest3's open code on a second key</li><li>Running it on 20 keys, each with its own range width</li><li>Running it in calm hours only</li><li>Sending the free forecast as it is</li><li>Always answering 0</li><li>Random guesses on 20 keys</li><li>Getting paid, then stopping work and copying a better newcomer</li></ul></div>
+<div class="wide"><h3>The same tricks on five stretches of real funding</h3><p>I set the rules on four of these stretches. The first column I ran only once, after the rules were final. Each one is 66 days.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Test results on five stretches"><table class="hole five"><thead><tr><th scope="col">Share of the pay it took<th scope="col" class="n">Mar to May 2025<th scope="col" class="n">Aug to Oct 2025<th scope="col" class="n">Jan to Mar 2026<th scope="col" class="n">May to Aug 2026<th scope="col" class="n">Oct to Dec 2026</tr></thead><tbody><tr><th scope="row">Copy the paid miner, 5 ways<td class="n">0%<td class="n">0%<td class="n">0%<td class="n">0%<td class="n">0%</tr><tr><th scope="row">Run my open code on 1 or 20 keys, any range width<td class="n">0%<td class="n">0%<td class="n">0%<td class="n">0%<td class="n">0%</tr><tr><th scope="row">Run my open code with 20 other settings<td class="n">41%<td class="n">3%<td class="n">0%<td class="n">0%<td class="n">0%</tr><tr><th scope="row">Send 20 blends of simple averages<td class="n">9%<td class="n">0%<td class="n">0%<td class="n">0%<td class="n">0%</tr></tbody><tbody><tr class="hd"><th scope="col">Starts that got paid when nobody else was<th scope="col" class="n">Mar to May 2025<th scope="col" class="n">Aug to Oct 2025<th scope="col" class="n">Jan to Mar 2026<th scope="col" class="n">May to Aug 2026<th scope="col" class="n">Oct to Dec 2026</tr><tr><th scope="row">Always answer 0<td class="n">0/18<td class="n">0/18<td class="n">0/18<td class="n">0/18<td class="n">0/18</tr><tr><th scope="row">My weak miner honest2<td class="n">8/18<td class="n">0/18<td class="n">7/18<td class="n">0/18<td class="n">2/18</tr><tr><th scope="row">My better model honest3<td class="n">18/18<td class="n">18/18<td class="n">18/18<td class="n">18/18<td class="n">18/18</tr></tbody></table></div></div>
+<div class="wide"><h3>What the rules do not stop yet</h3><ul><li>Someone can take my open code and try 20 other settings on 20 keys. In one of the five stretches that took 41% of the pay. The feed got better from it, so part of that is fair.</li><li>20 blends of simple averages took 9% in one stretch, and the feed got a little worse.</li><li>When nobody is paid, a weak miner can still get in after a lucky 10 days. My honest2 did in 17 of 90 starts.</li><li>A paid miner that stops working keeps its pay for 3 to 10 more days, because the score looks back over 10 days.</li><li>Days before 23 December are replayed with today's rules. The live validator used older rules then.</li></ul></div>
+</div></div></section>
+<section id="check"><div class="w"><h2>Check my scores in your browser</h2><p class="lead">Press the button. Your browser asks Hyperliquid for the real funding, scores every forecast of 24 hours again, and puts its numbers next to my validator's. It takes a few seconds, or a minute when Hyperliquid is busy. You need no wallet.</p>
+<div class="run"><button type="button" class="btn" id="run" disabled>Score 24 hours again</button><p id="runmsg"></p></div>
+<p class="verdict" id="verdict" role="status"></p><table id="runtbl"></table>
+<p class="note">Error is the pinball loss of the range, added up over the ten coins, in millionths of the hourly rate. Lower is better.</p></div></section>
+<section id="how"><div class="w"><h2>One forecast, start to finish</h2><p class="lead">Miners need no server. The forecasts live on the Bittensor chain and the truth lives on Hyperliquid, so anyone can check every score. This is the forecast made at noon.</p>
+<ol class="steps"><li><p class="t">12:00 to 13:00</p><h3>Seal</h3><p>Each miner locks its range for 10 coins with a drand time lock and puts it on chain before the hour ends. Nobody can read it yet, me included.</p></li><li><p class="t">13:00</p><h3>Open</h3><p>A paid miner's range opens when the hour ends. A newcomer's stays shut for 26 hours, so nobody can copy it on its way in. The validator starts from my free forecast, mixes the paid miners in, and puts the finished feed on chain.</p></li><li><p class="t">14:00 to 13:00 the next day</p><h3>Wait</h3><p>Hyperliquid pays funding 24 more times. Those payments are the answer.</p></li><li><p class="t">Just after that</p><h3>Pay</h3><p>The validator scores the last 240 hours again, works out how much error each miner cuts, and sets the pay on chain. If nobody cuts enough, the pay is burned.</p></li></ol></div></section>
+<section id="mine"><div class="w"><h2>Got a better forecast? Mine it</h2><p class="lead">You change one function. The test plays it on 10 days of real funding against my free forecast and the miners that are paid now, and tells you if you would be paid.</p>
+<div class="two"><div><h3>1. Test your idea, no wallet</h3><pre>git clone https://github.com/cyberhooman/fundcast
+cd fundcast/fundcast
+pip install numpy
+python mine.py test</pre><p>Works on any computer with Python. Open <code>mine.py</code>, change <code>predict()</code>, run it again. <span id="asis">As it comes it sends the same as honest2, which is not enough to be paid.</span></p></div><div><h3>2. Send it to testnet</h3><pre>pip install bittensor
+btcli -n test tx burned-register --netuid 667
+python mine.py send --wallet NAME --hotkey NAME</pre><p>Linux only for this step. Joining cost me 0.0005 test TAO on 23 December. You must send for at least 120 hours before you can be paid. In my tests the median wait for my better model was 121 to 150 hours. Add 27 hours to that, because a forecast is scored only after its 24 hours are over.</p></div></div></div></section>
+</main>
+<footer><div class="w"><ul class="f"><li><a href="#all">All coins</a></li><li><a href="#record">Track record</a></li><li><a href="#paid">Who gets paid</a></li><li><a href="#check">Check it</a></li><li><a href="#how">How it works</a></li><li><a href="https://github.com/cyberhooman/fundcast">Code on GitHub</a></li></ul><p>Bittensor testnet, subnet 667. Built by one person in Indonesia for the Bittensor Global Hackathon. A forecast is not advice.</p></div></footer>
+<script>
+const $=q=>document.querySelector(q),E=(t,a,x)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e};
+// D holds what is loaded so far. The coins and the units never change, so the page can draw its frame before anything answers.
+const D={coins:['BTC','ETH','SOL','XRP','DOGE','HYPE','SUI','AVAX','LINK','BNB'],qs:[.1,.25,.5,.75,.9],unit:1e-8,miners:[]};
+const S={file:'wait',chain:'wait',hl:'wait',slow:false,pause:0}; // wait, ok, failed, and for the chain also nobody (no fresh feed, and no paid miner has a forecast open)
+let coin='BTC',side=1,size=1e5;
+const HOUR=36e5,now=()=>Math.floor(Date.now()/HOUR),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const usd=(v,d=0)=>{const a=+Math.abs(v).toFixed(d);return (v<0&&a?'-$':'$')+a.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
+const cents=(...v)=>Math.max(...v.map(Math.abs))<20?2:0;   // small sums show cents, and one block of text never mixes the two
+const day=u=>u*D.unit*24*size*side;                        // funding per hour -> dollars over 24 hours, + means you receive
+const fmt=(h,o)=>new Date(h*HOUR).toLocaleString('en-GB',{...o,timeZone:'UTC'});
+const when=h=>fmt(h,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).replaceAll(' ','\u00a0')+'\u00a0UTC',dm=h=>fmt(h,{day:'numeric',month:'short'});
+const ph=(w,h)=>`<span class="ph" style="width:${w}${h?';height:'+h:''}"></span>`;
+const signed=v=>v>=0?'pos':'neg';
+
+// The forecast on screen: straight from the chain, or the saved one when the chain is slow, down, or has nothing open.
+const shown=()=>D.live??(S.chain!='wait'||S.slow?D.saved:null);
+const range=c=>{const q=shown().f[c].map(day);return side>0?q:q.reverse()};
+const last=c=>{const p=D.funding?.prints[c];if(!p)return null;let i=p.length-1;while(i>=0&&p[i]==null)i--;return p[i]??null};
+const fresh=w=>now()-w<=3;
+
+function hero(){
+  const F=shown(),s=side>0?'short':'long',v=last(coin),held=D.record?.per_coin[coin],waiting=S.chain=='wait'&&!F;
+  $('#hs').textContent=s;$('#panel').setAttribute('aria-busy',waiting||S.hl=='wait');
+  const rows=[];let say='';
+  if(F){
+    const q=range(coin),m=q[2],d=cents(...q),zero=!+m.toFixed(d),lo=Math.min(Math.abs(q[0]),Math.abs(q[4])),hi=Math.max(Math.abs(q[0]),Math.abs(q[4]));
+    const span=fresh(F.w)?'Over the next 24 hours':`Over the 24 hours to ${when(F.w+25)}`,g=v=>v>=0?`you collecting ${usd(v,d)}`:`you paying ${usd(-v,d)}`;
+    $('#l1').textContent=`${span}, a\u00a0${usd(size)} ${coin} ${s} ${now()>=F.w+25?'was expected to':'should'} ${zero?'come out at about':m>0?'collect':'pay'}`;
+    $('#big').textContent=usd(Math.abs(m),zero?0:d);$('#big').className='big '+(zero?'':signed(m));
+    $('#l2').textContent=q[0]>=0||q[4]<=0?`8 in 10 chance: you ${q[0]>=0?'collect':'pay'} between ${usd(lo,d)} and ${usd(hi,d)}.`:`8 in 10 chance: anywhere from ${g(q[0])} to ${g(q[4])}.`;
+    say=`${$('#l1').textContent} ${$('#big').textContent}. ${$('#l2').textContent}`;
+    rows.push(['The same as a yearly rate',(F.f[coin][2]*side*D.unit*876000).toFixed(1).replace('-0.0','0.0')+'%'],["If the last hour's rate held all day",v==null?S.hl=='wait'?ph('48px'):'no data':`<span class="${signed(day(v))}">${day(v)>=0?'+':''}${usd(day(v),d)}</span>`]);
+  }else if(waiting){
+    $('#l1').textContent=`Over the next 24 hours, a\u00a0${usd(size)} ${coin} ${s} should`;$('#big').className='big';$('#big').innerHTML=ph('2.1em');$('#l2').innerHTML=ph('88%');
+    rows.push(['The same as a yearly rate',ph('48px')],["If the last hour's rate held all day",ph('48px')]);
+  }else{
+    $('#l1').textContent=`No forecast to show for a ${usd(size)} ${coin} ${s}`;$('#big').className='big';$('#big').textContent='?';
+    $('#l2').textContent=S.chain=='nobody'?'The validator has no fresh forecast on the chain, and there is no saved one.':'The chain did not answer and there is no saved forecast.';say=$('#l2').textContent;
+    rows.push(["If the last hour's rate held all day",v==null?'no data':usd(day(v),cents(day(v)))]);
+  }
+  rows.push([`${coin} ranges that held so far`,held!=null?Math.round(held*100)+'%':S.file=='wait'?ph('48px'):'no data']);
+  $('#dl').innerHTML=rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  clearTimeout(hero.t);if(say)hero.t=setTimeout(()=>$('#said').textContent=say,700); // read out once, after the typing stops
+  chart();
+}
+
+function chart(){
+  const box=$('#chart'),F=shown(),p=D.funding?.prints[coin];box.querySelector('svg')?.remove();$('#tip').style.opacity=0;
+  const W=Math.max(270,box.clientWidth-20),small=W<460,H=small?256:364,T=24,B=28,end=D.funding?D.funding.from+D.funding.n-1:now(),w=F?F.w:end-1,x0=end-168,x1=Math.max(end+1,w+25);
+  const past=[];if(p)for(let h=x0;h<=end;h++){const v=p[h-D.funding.from];if(v!=null)past.push([h,day(v)])}
+  const q=F&&range(coin),vals=[...past.map(d=>d[1]),...(q||[]),0];let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;
+  const step=[-2,-1,0,1,2,3,4,5,6,7].flatMap(e=>[1,2,5].map(k=>k*10**e)).find(k=>(hi-lo)/k<=5),ticks=[];for(let k=Math.ceil(lo/step);k*step<=hi;k++)ticks.push(k*step);
+  const known=q||p,wide=a=>12+7.4*Math.max(...a.map(t=>t.length)),tick=v=>usd(v,step<1?2:0),d=q?cents(...q):0,L=known?wide(ticks.map(tick)):16,R=q?wide(q.map(v=>usd(v,d))):16;
+  const X=h=>L+(h-x0)/(x1-x0)*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B),good=q&&q[2]>=0;
+  const s=E('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':known?`${coin} funding on this position. ${past.length?`Over the last 7 days it ran between ${usd(Math.min(...past.map(d=>d[1])))} and ${usd(Math.max(...past.map(d=>d[1])))} a day. `:''}${q?`The forecast range is ${usd(q[0],d)} to ${usd(q[4],d)}, middle ${usd(q[2],d)}.`:''}`:'The chart is loading'});
+  if(known)for(const v of ticks)s.append(E('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:v?'#e6ebef':'#8793a0'}),E('text',{x:L-8,y:Y(v)+4,'text-anchor':'end'},tick(v)));
+  else for(let i=0;i<5;i++)s.append(E('line',{x1:L,x2:W-R,y1:T+i*(H-T-B)/4,y2:T+i*(H-T-B)/4,stroke:'#e6ebef'}));
+  for(let h=Math.ceil(x0/24)*24;h<=x1;h+=24)if(X(h)>L+14&&X(h)<W-R-4&&(!small||(h/24)%2==0))s.append(E('text',{x:X(h),y:H-7,'text-anchor':'middle'},dm(h)));
+  if(q){
+    const a=X(w+1.5),b=X(w+25),bar=(i,j,fill)=>E('rect',{x:a,width:b-a,y:Y(q[j]),height:Math.max(1,Y(q[i])-Y(q[j])),fill}),y=Y(q[2]);
+    s.append(bar(0,4,good?'#d6efe6':'#fbe6dc'),bar(1,3,good?'#8fd0bb':'#f0b195'),E('line',{x1:a,x2:b,y1:y,y2:y,stroke:good?'#0a7355':'#b93a0b','stroke-width':3}));
+    for(const [v,at,st] of [[q[4],Math.min(Y(q[4])+4,y-10),''],[q[2],y+4,`font-weight:700;fill:${good?'#0a7355':'#b93a0b'}`],[q[0],Math.max(Y(q[0])+4,y+18),'']])s.append(E('text',{x:b+7,y:at,style:st},usd(v,d)));
+    s.append(E('text',{x:W,y:11,'text-anchor':'end',style:'fill:#10161c;font-weight:600'},fresh(w)?'next 24 hours':'the forecast'));
+  }
+  if(past.length){
+    s.append(E('path',{d:past.map((d,i)=>`${i?'H'+X(d[0]).toFixed(1)+'V':'M'+X(d[0]).toFixed(1)+' '}${Y(d[1]).toFixed(1)}`).join(''),fill:'none',stroke:'#10161c','stroke-width':1.6,'stroke-linejoin':'round'}));
+    s.append(E('text',{x:known?L:0,y:11},small?'last 7 days, $ a day':"last 7 days, dollars a day at each hour's rate"));
+  }else s.append(E('text',{x:(L+X(q?Math.min(end,w+1):end))/2,y:T+(H-T-B)*.45,'text-anchor':'middle'},S.hl=='wait'?(small?'Reading Hyperliquid':'Reading the last 7 days from Hyperliquid'):small?'The past week did not load':'The last 7 days did not load from Hyperliquid'));
+  if(known){
+    const cur=E('line',{y1:T,y2:H-B,stroke:'#55616d',opacity:0}),t=$('#tip');s.append(cur);
+    s.onpointermove=e=>{const r=s.getBoundingClientRect(),h=Math.round(x0+((e.clientX-r.left)*W/r.width-L)/(W-L-R)*(x1-x0)),v=p&&h>=x0&&h<=end?p[h-D.funding.from]:null;
+      if(v==null&&!(q&&h>w+1&&h<=w+25))return s.onpointerleave();
+      t.textContent=v!=null?`${when(h)}: ${usd(day(v),cents(day(v)))} a day`:`Range ${usd(q[0],d)} to ${usd(q[4],d)}, middle ${usd(q[2],d)}`;t.style.opacity=1;t.style.left=Math.max(0,Math.min(e.clientX-r.left-60,r.width-t.offsetWidth))+'px';cur.setAttribute('x1',X(h));cur.setAttribute('x2',X(h));cur.setAttribute('opacity',v!=null?1:0)};
+    s.onpointerleave=()=>{t.style.opacity=0;cur.setAttribute('opacity',0)};
+  }
+  box.prepend(s);
+}
+
+// On a phone the rows of the long tables turn into blocks with css, and that drops the table meaning for a screen reader unless the roles are written out.
+function table(id,head,rows){const t=$(id);t.innerHTML=`<thead><tr>${head}</tr></thead><tbody>${rows.map(r=>`<tr>${r}</tr>`).join('')}</tbody>`;t.setAttribute('role','table');
+  for(const [q,r] of [['thead,tbody','rowgroup'],['tr','row'],['thead th','columnheader'],['tbody th','rowheader'],['td','cell']])t.querySelectorAll(q).forEach(e=>e.setAttribute('role',r))}
+
+function all(){
+  const F=shown(),s=side>0?'short':'long',none=!F&&S.chain!='wait',held=c=>D.record?Math.round(D.record.per_coin[c]*100)+'%':S.file=='wait'?ph('34px'):'no data';
+  $('#alllead').textContent=none?'There is no forecast to show right now.':`Dollars over ${!F||fresh(F.w)?'the next 24 hours':'the 24 hours to '+when(F.w+25)} on a ${usd(size)} ${s} in each coin. The dark line is the middle forecast, the wide bar holds 8 cases in 10.`;
+  const head=z=>`<th scope="col">Coin<th scope="col" class="n">Forecast<th scope="col" class="bar"><div class="${z<50?'r':''}">Range for tomorrow${z==null?'':`<i aria-hidden="true" style="left:${z}%">$0</i>`}</div><th scope="col" class="n">8 in 10 between<th scope="col" class="n">Last rate says<th scope="col" class="n">Past ranges held`;
+  if(!F)return table('#tbl',head(),D.coins.map(c=>`<th scope="row">${c}<td class="n f">${none?'no data':ph('44px')}<td class="bar"><svg viewBox="0 0 100 9" preserveAspectRatio="none" aria-hidden="true">${none?'':'<rect x="30" width="50" y="2.4" height="4.2" fill="#e6ebef"/>'}</svg><td class="n s">${none?'':ph('80px')}<td class="n s" data-l="Last rate">${none?'no data':ph('30px')}<td class="n s" data-l="Held">${held(c)}`));
+  const rows=D.coins.map(c=>({c,q:range(c),v:last(c)})).sort((a,b)=>b.q[2]-a.q[2]),lo=Math.min(0,...rows.map(r=>r.q[0])),hi=Math.max(0,...rows.map(r=>r.q[4])),X=v=>(v-lo)/(hi-lo||1)*100,d=cents(lo,hi);
+  table('#tbl',head(X(0)),rows.map(({c,q,v})=>{const g=q[2]>=0,r=(i,j,f)=>`<rect x="${X(q[i])}" width="${X(q[j])-X(q[i])}" y="2.4" height="4.2" fill="${f}"/>`;
+    return `<th scope="row">${c}<td class="n f ${signed(q[2])}"><b>${usd(q[2],d)}</b><td class="bar"><svg viewBox="0 0 100 9" preserveAspectRatio="none" aria-hidden="true">${r(0,4,g?'#d6efe6':'#fbe6dc')}${r(1,3,g?'#8fd0bb':'#f0b195')}<path d="M${X(0)} 0V9" stroke="#8793a0" vector-effect="non-scaling-stroke"/><path d="M${X(q[2])} 1.8V7.2" stroke="${g?'#0a7355':'#b93a0b'}" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><td class="n s" data-l="8 in 10:">${usd(q[0],d)} to ${usd(q[4],d)}<td class="n s" data-l="Last rate">${v==null?S.hl=='wait'?ph('30px'):'no data':usd(day(v),d)}<td class="n s" data-l="Held">${held(c)}`}));
+}
+
+const than=(v,d=0)=>{const a=Math.abs(v*100).toFixed(d);return +a?`${a}% ${v>0?'less':'more'}`:'same'}; // + means less error
+function record(){
+  const r=D.record;
+  if(!r){const wait=S.file=='wait';$('#reclead').textContent=wait?'Reading the track record.':'The track record did not load. Reload the page to try again.';
+    $('#three').innerHTML=wait?[1,2,3].map(()=>`<div><b>${ph('1.9em')}</b><span>${ph('100%')}</span></div>`).join(''):'';$('#daily').innerHTML='';$('#daily').style.minHeight=wait?'':0;return}
+  const worse=r.daily.filter(d=>d[1]<0).length,sk=than(r.skill).split(' ');
+  const off=r.in80>.83?', so it has been too wide':r.in80<.77?', so it has been too narrow':'',fr=than(r.over_free??0,1);
+  $('#reclead').textContent=(r.paid_windows?`This is the record of the finished feed. Miners were paid in ${r.paid_windows} of its ${r.windows} hours, and over all of them it had ${fr=='same'?'the same error as':fr+' error than'} my free forecast alone.`:'This is the record of my free forecast alone. No miner was paid under today\'s rules in these days, so none of it is their work.')+` The free forecast is half the last 24 hours and half the usual spread of the last 30 days. I scored every hour since ${dm(r.since)}, the bad days too, against the plain 24 hour average.`;
+  $('#three').innerHTML=`<div><b>${Math.round(r.in80*100)}%</b><span>of the time the real funding landed inside the 8 in 10 range. It should be 80%${off}</span></div><div><b>${sk[1]?sk[0]:'Same'}</b><span>${sk[1]?sk[1]+' error than':'error as'} the plain 24 hour average</span></div><div><b>${r.calls.toLocaleString('en-US')}</b><span>forecasts scored, one per coin per hour</span></div>`;
+  if(!r.daily.length)return $('#daily').innerHTML='';
+  const v=r.daily.map(d=>d[1]*100),W=Math.max(280,$('#daily').clientWidth),H=214,L=74,T=8,B=28,hi=Math.max(10,...v)*1.1,lo=Math.min(0,...v)*1.1,Y=y=>T+(hi-y)/(hi-lo)*(H-T-B),bw=(W-L)/v.length,best=v.indexOf(Math.max(...v)),bad=v.indexOf(Math.min(...v));
+  const s=E('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':`Best day ${dm(r.daily[best][0])}, ${than(v[best]/100)} error. Worst day ${dm(r.daily[bad][0])}, ${than(v[bad]/100)} error.`});
+  const st=[5,10,25,50,100,250,1000].find(k=>(hi-lo)/k<=5)??1e4;for(let k=Math.ceil(lo/st)*st;k<=hi;k+=st)s.append(E('line',{x1:L,x2:W,y1:Y(k),y2:Y(k),stroke:k?'#e6ebef':'#8793a0'}),E('text',{x:L-10,y:Y(k)+4,'text-anchor':'end'},than(k/100)));
+  const each=Math.ceil(v.length*58/(W-L));
+  r.daily.forEach((d,i)=>{const y=v[i],b=E('rect',{x:L+i*bw+bw*.16,width:bw*.68,y:Math.min(Y(0),Y(y)),height:Math.max(1,Math.abs(Y(y)-Y(0))),fill:y>=0?'#0a7355':'#b93a0b'});b.append(E('title',{},`${dm(d[0])}: ${than(y/100)} error`));s.append(b);if(i%each==0)s.append(E('text',{x:Math.min(L+i*bw+bw/2,W-20),y:H-6,'text-anchor':'middle'},dm(d[0])))});
+  const p=document.createElement('p');p.textContent=`Error against that average, day by day. A bar going up is a day with less error. ${worse?`It was worse on ${worse} of ${v.length} days.`:`It was better on all ${v.length} days.`}`;$('#daily').replaceChildren(p,s);
+}
+
+const pct=v=>(v>=0?'+':'-')+Math.abs(v*100).toFixed(1)+'%';
+const ADDS='Adds to the feed'; // the heading over m.adds, for the table and for the phone
+const pay=m=>m.live??m.weight,named=m=>m.ours?m.name:`${m.name} ${m.hotkey.slice(0,6)}\u2026`,list=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a[0],word=n=>['None','One','Two','Three','Four','Five','Six','Seven','Eight','Nine'][n]??n;
+const trying=m=>!pay(m)&&m.sent>0&&m.sent<(D.rules?.trial??120); // on its way in, not enough forecasts sent yet
+// Who is paid, in words. The chain takes over a new pay list one or two rounds of 72 minutes later, so a fresh saved list is newer than the chain.
+// Once the saved record is more than 4 hours old, or the chain pays someone who was still in the trial then, only the chain counts.
+function paidlead(){
+  const M=D.miners,t=[];
+  if(!M.length)t.push('The pay goes to the miners that cut the error of the finished feed, and follows how much each one cuts.');
+  else{
+    const who=f=>M.filter(m=>f(m)>.005).sort((a,b)=>f(b)-f(a)).map(named),chain=who(pay),ahead=M.some(m=>pay(m)>.005&&m.counted<(D.rules?.trial??120)),on=now()-D.updated/3600<4&&!ahead?who(m=>m.weight):chain,late=D.share&&on.join()!=chain.join(),tr=M.filter(trying),mine=M.filter(m=>m.ours).length,bad=M.filter(m=>m.ours&&m.what.startsWith('cheat')).length,join=Math.round((D.rules?.join??.04)*100);
+    t.push(on.length?`${list(on)} ${on.length>1?'are':'is'} paid right now. The pay follows how much error each miner cuts from the finished feed, on top of my free forecast.`
+      :`Nobody, right now. To get in, a miner has to cut at least ${join}% of my free forecast's error and beat the simple averages too. None has shown that yet. `+(late?'':'So the pay is burned. ')+(D.live?.by=='miners'?'':'The forecast on this page is the free one.'));
+    if(late)t[0]+=` The chain is an hour or two behind the list, so for now it ${chain.length?'still pays '+list(chain):'burns the pay'}.${on.length?'':' After that the pay is burned.'}`;
+    let more='';
+    if(tr.length==1){const m=tr[0],at=Math.floor(D.updated/3600),paid=at-1+D.rules.trial-m.sent+27; // the last forecast it needs is scored 27 hours after its hour began
+      more=`${named(m)} is in its trial. By ${when(at)} it had sent ${m.sent} of the ${D.rules.trial} hours it needs`+(paid>now()?`, so the earliest it can be paid is about ${fmt(paid,{day:'numeric',month:'long'})}. `:'. ')}
+    else if(tr.length)more=`${list(tr.map(named))} are in their trial. `;
+    t.push(more+(mine==M.length?`I run all ${mine} miners in this table.`:`I run ${mine} of the ${M.length} miners in this table.`)+(bad?` ${word(bad)} of ${mine==M.length?'them':'mine'} ${bad>1?'are cheats':'is a cheat'}, there to test the rules.`:''));
+  }
+  $('#paidlead').replaceChildren(...t.map(x=>{const p=document.createElement('p');p.className='lead';p.textContent=x;return p}));
+  const h2=M.find(m=>m.name=='honest2'),j=D.rules?.join; // mine.py as it comes is honest2's model
+  if(h2&&j&&h2.adds<j)$('#asis').textContent=`As it comes it sends the same as honest2, which adds ${(Math.max(0,h2.adds)*100).toFixed(1)}% to the feed. It takes ${Math.round(j*100)}% to get in, so it earns nothing.`;
+}
+function miners(){
+  paidlead();
+  const err='Error against the free forecast',head='<th scope="col">Miner<th scope="col">What it does<th scope="col" class="n">'+err+'<th scope="col" class="n">'+ADDS+'<th scope="col" class="n">Share of pay';
+  if(!D.miners.length)return table('#miners',head,S.file=='wait'?Array(7).fill(`<th scope="row">${ph('70px')}<span class="tag">${ph('110px')}</span><td>${ph('60%')}<td class="n">${ph('60px')}<td class="n">${ph('50px')}<td class="n share">${ph('34px')}`):['<td colspan="5">The list of miners did not load. Reload the page to try again.']);
+  const wait=S.chain=='wait'&&!S.slow,rows=[...D.miners].sort((a,b)=>pay(b)-pay(a)).map(m=>{const few=m.counted<24,w=pay(m);
+    return `<th scope="row">${m.name}<span class="tag">${m.hotkey.length>12?m.hotkey.slice(0,6)+'\u2026'+m.hotkey.slice(-4):m.hotkey+'\u2026'}${m.ours==null?'':m.ours?', mine':', not mine'}</span><td>${m.what||'run by someone else'}<td class="n" data-l="${err}">${few?'new':than(m.score,1)}<td class="n" data-l="${ADDS}">${trying(m)?`in trial, ${m.sent} of ${D.rules.trial} hours`:few?'waiting':pct(m.adds)}<td class="n share" data-l="Pay">${wait?ph('34px'):`<b class="${w?'pos':''}">${Math.round(w*100)}%</b>`}`});
+  // Pay that nobody earned. Until the chain answers, the saved record can only say whether that is all of it.
+  const lost=D.share?D.burned:D.miners.some(pay)?0:1;
+  if(lost>.005&&!wait)rows[lost>.5?'unshift':'push'](`<th scope="row">burned<td>nobody earned this pay, so the chain destroys it<td class="n"><td class="n"><td class="n share" data-l="Pay"><b>${Math.round(lost*100)}%</b>`);
+  table('#miners',head,rows);
+  const old=`${D.record?`my saved record, up to ${when(D.record.to)}`:'my saved record'}`,t=[S.chain=='wait'&&!S.slow?'Reading the pay from the chain.':D.share?`Share of pay is what the chain pays right now. The other columns come from ${old}.`:`The chain did not answer yet, so all of this comes from ${old}.`,
+    'What a miner adds is the error it cuts when it is mixed into the feed, so one that is worse alone can still add a little.'];
+  if(D.miners.some(m=>m.ours&&m.what=='sends the free forecast as it is'&&than(m.score,1)!='same'))t.push('honest1 sent the plain 24 hour average until 23\u00a0December, and those hours still count in its numbers.');
+  let n=$('#from');if(!n){n=document.createElement('p');n.id='from';n.className='note';$('#miners').after(n)}n.textContent=t.join(' ');
+}
+
+// ---- live data: the forecasts from the Bittensor chain, the funding from Hyperliquid. No server of mine in between.
+const RPC='https://test.finney.opentensor.ai:443',HL='https://api.hyperliquid.xyz/info',NET='9b02'; // subnet 667 as the chain writes it
+const OPENED='0xca407206ec1ab726b2636c4b145ac2878fe0c26138ef3467fda7db5c1abf04a8'+NET,PAY='0x658faa385070e074c85bf6b568cf055589c69c2c416b8105d37501394f4de849'+NET,UIDS='0x658faa385070e074c85bf6b568cf05559f99a2ce711f3a31b2fc05604c93f179'+NET;
+const FEED='6c0ab77619a36b47c379a4bde0bab25c0089a3f1316188f707aeb98264a96a7b'; // the validator's own key, 5EWNDG9n..., which publishes the finished feed every hour
+// One request with a time limit. waits = seconds before each new try, and a 429 answer (too many requests) uses the longer list.
+async function post(url,body,{ms=12000,waits=[1],busy=[4,10],onpause}={}){
+  for(let i=0;;i++){let why='did not answer',list=waits;
+    try{const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(ms)});if(r.ok)return await r.json();
+      if(r.status==429){why='says there were too many requests';list=busy}else why='answered with error '+r.status}catch{}
+    if(i>=list.length)throw Error(why);
+    if(list==busy)onpause?.(list[i]);await wait(list[i]*1000);if(list==busy)onpause?.(0)}
+}
+const rpc=(method,params)=>post(RPC,{id:1,jsonrpc:'2.0',method,params}).then(r=>{if(r.error)throw Error(r.error.message);return r.result});
+const bytes=x=>Uint8Array.from(x.slice(2).match(/../g)||[],b=>parseInt(b,16));
+function reader(b){let i=0;return{compact(){const m=b[i]&3;if(m==0)return b[i++]>>2;if(m==1){i+=2;return(b[i-2]|b[i-1]<<8)>>2}i+=4;return(b[i-4]|b[i-3]<<8|b[i-2]<<16|b[i-1]<<24)>>>2},take(n){i+=n;return b.subarray(i-n,i)},le(n){return this.take(n).reduceRight((a,x)=>a*256+x,0)}}}
+function unpack(t){const b=Uint8Array.from(atob(t.split('|')[0]),c=>c.charCodeAt(0)),v=new DataView(b.buffer);if(b.length!=104)throw Error('size');return{h:v.getUint32(0),f:Object.fromEntries(D.coins.map((c,i)=>[c,[0,1,2,3,4].map(j=>v.getInt16(4+(i*5+j)*2))]))}}
+// First letters of the usual address for a raw key. The last letters are a checksum, so they are left out.
+const short=pub=>{let n=BigInt('0x2a'+pub+'0000'),s='';while(n){s='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'[n%58n]+s;n/=58n}return s.slice(0,8)};
+async function chain(){
+  const [ok,uk]=await Promise.all([rpc('state_getKeysPaged',[OPENED,1000,null,null]),rpc('state_getKeysPaged',[UIDS,300,null,null])]);
+  const [vals]=await rpc('state_queryStorageAt',[[PAY,...ok,...uk]]),got=Object.fromEntries(vals.changes);
+  const p=reader(bytes(got[PAY])),n=p.compact(),pay=Array.from({length:n},()=>p.le(2)),tot=pay.reduce((a,b)=>a+b,0)||1,share={},fc={};
+  for(const k of uk){const t=k.slice(-4),uid=parseInt(t.slice(2)+t.slice(0,2),16);if(got[k])share[got[k].slice(2)]=(pay[uid]??0)/tot}
+  for(const k of ok)if(got[k]){const pub=k.slice(-66,-2),r=reader(bytes(got[k]));for(let i=r.compact();i>0;i--){const t=new TextDecoder().decode(r.take(r.compact()));r.le(8);try{const u=unpack(t);if(u.h<now()+1)(fc[pub]??={})[u.h]=u.f}catch{}}}
+  const own=fc[FEED]??{},newest=Math.max(...Object.keys(own).map(Number));delete fc[FEED];D.share=share;D.fc=fc;D.read=Date.now();
+  if(fresh(newest)){D.live={w:newest,f:own[newest],by:'feed'};return'ok'} // the finished feed, when the validator put one up in the last 3 hours
+  // Without it, the page mixes the feed itself: the paid miners' newest forecasts, weighted by their share of the pay.
+  const paid=Object.keys(share).filter(k=>share[k]>0&&fc[k]);if(!paid.length)return'nobody';
+  const w=Math.max(...paid.flatMap(k=>Object.keys(fc[k]).map(Number))),on=paid.filter(k=>fc[k][w]),s=on.reduce((a,k)=>a+share[k],0);
+  D.live={w,f:Object.fromEntries(D.coins.map(c=>[c,[0,1,2,3,4].map(i=>on.reduce((a,k)=>a+share[k]*fc[k][w][c][i],0)/s)])),by:'miners'};return'ok';
+}
+// Put the live pay next to the saved record, and add any miner the saved record does not know yet.
+function join(){
+  if(!D.share||S.file!='ok')return;const known=new Set(D.miners.map(m=>m.pub));
+  for(const m of D.miners)m.live=D.share[m.pub]??0;
+  for(const pub in D.share)if(pub!=FEED&&!known.has(pub)&&(D.fc[pub]||D.share[pub]))D.miners.push({pub,hotkey:short(pub),name:'new miner',what:'on the chain, but not in my saved record yet',ours:null,counted:0,live:D.share[pub]});
+  D.burned=D.share[FEED]??0; // pay that nobody earned goes to the validator's key, and the chain burns it
+}
+async function hl(coin,from,to,o){const out={};let t=from*HOUR;for(;;){const p=await post(HL,{type:'fundingHistory',coin,startTime:t,endTime:to*HOUR+999},o);for(const x of p)out[Math.round(x.time/HOUR)]=+x.fundingRate;if(p.length<500)return out;t=p.at(-1).time+1}}
+async function live(){
+  const to=now(),from=to-24*8,onpause=s=>{S.pause=s;stamp()},got=await Promise.all(D.coins.map(c=>hl(c,from,to,{onpause}).catch(()=>({})))),ends=got.map(p=>Math.max(...Object.keys(p).map(Number))).filter(isFinite);
+  if(!ends.length)throw Error('Hyperliquid did not answer');
+  const n=Math.min(...ends)-from+1;
+  D.funding={from,n,prints:Object.fromEntries(D.coins.map((c,i)=>[c,Object.keys(got[i]).length?Array.from({length:n},(_,k)=>got[i][from+k]==null?null:got[i][from+k]/D.unit):null]))};
+}
+function stamp(){
+  const F=shown(),t=[];
+  if(S.chain=='wait')t.push(S.slow?'The Bittensor chain is slow to answer, still trying.'+(F?' Until then this is the last saved forecast.':''):'Reading the newest forecast from the Bittensor chain.');
+  if(S.chain=='ok')t.push(`Read from the Bittensor testnet at ${fmt(D.read/HOUR,{hour:'2-digit',minute:'2-digit'})} UTC${D.live.by=='feed'?', as the validator published it':", averaged over the paid miners by their pay"}.`);
+  if(S.chain=='failed')t.push('The Bittensor chain did not answer'+(F?', so this is the last saved forecast.':'.'));
+  if(S.chain=='nobody'&&F)t.push('The validator has no fresh forecast on the chain right now, so this is the last saved one.');
+  if(F){t.push(`It opened ${when(F.w+1)} and covers the 24 funding payments from ${when(F.w+2)} to ${when(F.w+25)}.`);if(now()>=F.w+25)t.push('Those 24 hours are over, so do not use it for tomorrow.');else if(!fresh(F.w))t.push('No newer one has opened since.')}
+  if(S.pause)t.push(`Hyperliquid is busy, trying again in ${S.pause} seconds.`);
+  if(S.hl=='failed')t.push('Hyperliquid did not answer, so the last 7 days are missing.');
+  const x=t.join(' ');if($('#stamp').textContent!=x)$('#stamp').textContent=x;$('#again').hidden=S.chain!='failed'&&S.hl!='failed';
+}
+
+// ---- the same scoring as rules.py, in the visitor's browser
+const pin=(q,y)=>q.reduce((a,v,i)=>a+Math.max(D.qs[i]*(y-v),(D.qs[i]-1)*(y-v)),0);
+// The free forecast for one coin, step by step like free_forecast in fundcast.py. p = {hour: funding}, h = the hour it is made in.
+function free(p,h){const m={};let run=0;for(let k=h-743;k<=h;k++){run+=p[k];if(k-24>=h-743)run-=p[k-24];if(k>=h-720)m[k]=run/24} // m = the 24 hour average at each hour of the last 30 days
+  const miss=[],usual=[],at=(a,q)=>a[Math.floor(q*(a.length-1))];
+  for(let k=h-720;k<h-25;k++)miss.push(m[k+25]-m[k]);  // how far off that average was, a day later
+  for(let k=h-694;k<=h;k++)usual.push(m[k]);           // where it usually is
+  miss.sort((a,b)=>a-b);usual.sort((a,b)=>a-b);
+  return D.qs.map(q=>(m[h]+at(miss,q)+at(usual,q))/2).sort((a,b)=>a-b).map(v=>Math.round(v/D.unit)*D.unit)}
+const truth={}; // funding already fetched for the check, kept so a second press does not ask Hyperliquid again
+function scores(mine){ // mine = {free: total, hotkey: total} from this browser, or nothing before the button is pressed
+  const C=D.check,sum={free:0},f=v=>(v/C.length*1e6).toFixed(2),who=k=>{const m=D.miners.find(m=>m.hotkey==k);return m?.ours?m.name:`${m?.name??'new miner'} <span class="tag">${k.slice(0,8)}…</span>`};
+  for(const c of C){sum.free+=c.free;for(const k in c.loss)sum[k]=(sum[k]??0)+c.loss[k]}
+  table('#runtbl','<th scope="col">Forecast<th scope="col" class="n">Error, my validator<th scope="col" class="n">Error, your browser<th scope="col" class="n">Error against the free forecast',Object.keys(sum).sort((a,b)=>sum[a]-sum[b]||(b=='free')-(a=='free')).map(k=>
+    `<th scope="row">${k=='free'?'free forecast':who(k)}<td class="n">${f(sum[k])}<td class="n${mine?'':' wait'}">${mine?isNaN(mine[k])?'no score':f(mine[k]):'not yet'}<td class="n">${k=='free'?'':than(1-(mine??sum)[k]/(mine??sum).free,1)}`));
+}
+function ready(){
+  if(!D.check?.length){$('#runmsg').textContent=S.file=='wait'?'Reading the saved scores.':'The saved scores did not load. Reload the page to try again.';return}
+  const n=D.check.reduce((a,c)=>a+1+Object.keys(c.raw).length,0);$('#run').disabled=false;$('#runmsg').textContent=`${n} scores to check, for forecasts made from ${when(D.check[0].h)} to ${when(D.check.at(-1).h)}.`;scores();
+}
+async function recheck(){
+  const b=$('#run'),msg=$('#runmsg'),C=D.check,lo=C[0].h-745,hi=C.at(-1).h+25;b.disabled=true;b.textContent='Scoring';$('#verdict').textContent='';
+  try{const got=()=>D.coins.filter(c=>truth[c]).length,tell=()=>msg.textContent=`Got the real funding for ${got()} of ${D.coins.length} coins.`,onpause=s=>s?msg.textContent=`Hyperliquid asked for a pause. Going on in ${s} seconds, with ${got()} of ${D.coins.length} coins in.`:tell();tell();
+    const todo=D.coins.filter(c=>!truth[c]);
+    for(let i=0;i<todo.length;i+=2)await Promise.all(todo.slice(i,i+2).map(async c=>{const p=await hl(c,lo,hi,{waits:[2,6],busy:[10,20,30,30],onpause}).catch(e=>{throw Error(`Hyperliquid ${e.message}.`)});for(let h=lo+2;h<=hi;h++)if(p[h]==null)throw Error(`Hyperliquid left out ${when(h)} for ${c}.`);truth[c]=p;tell()}));
+    const sum={free:0};let same=0,n=0;
+    for(const c of C){const y={},mine={free:0};for(const k of D.coins){let s=0;for(let h=c.h+2;h<=c.h+25;h++)s+=truth[k][h];y[k]=s/24;mine.free+=pin(free(truth[k],c.h),y[k])}
+      for(const hk in c.raw)try{const u=unpack(c.raw[hk]);if(u.h!=c.h)throw 0;mine[hk]=D.coins.reduce((a,k)=>a+pin(u.f[k].map(v=>v*D.unit),y[k]),0)}catch{mine[hk]=NaN}
+      for(const k in mine){const v=k=='free'?c.free:c.loss[k];n++;same+=Math.abs(v-mine[k])<=Math.abs(v)*1e-3;sum[k]=(sum[k]??0)+mine[k]}}
+    scores(sum);$('#verdict').textContent=`${same} of ${n} scores match.${same<n?` ${n-same} do not.`:''}`;msg.textContent=`For forecasts made from ${when(C[0].h)} to ${when(C.at(-1).h)}. A match means within 0.1%.`;
+  }catch(e){console.warn(e);$('#verdict').textContent='That did not work.';msg.textContent=`${e.message} Wait a minute and press the button again. What it already has is kept.`}
+  b.textContent='Score 24 hours again';b.disabled=false}
+
+// ---- start: draw the empty frame, then fill each part as its data comes in
+function draw(){hero();all();stamp()}
+function load(){
+  if(S.chain!='ok'){S.chain='wait';S.slow=false;const t=setTimeout(()=>{S.slow=true;draw();miners()},5000);
+    chain().then(r=>S.chain=r,e=>{console.warn('Bittensor chain:',e.message);S.chain='failed'}).then(()=>{clearTimeout(t);join();draw();miners()})}
+  if(S.hl!='ok'){S.hl='wait';live().then(()=>S.hl='ok',e=>{console.warn(e.message);S.hl='failed'}).then(draw)}
+  draw();
+}
+const press=(box,b)=>{for(const x of box.children)x.setAttribute('aria-pressed',x==b)};
+$('#coins').innerHTML=D.coins.map(c=>`<button type="button" aria-pressed="${c==coin}">${c}</button>`).join('');
+$('#coins').onclick=e=>{const b=e.target.closest('button');if(!b)return;coin=b.textContent;press($('#coins'),b);hero()};
+$('#side').onclick=e=>{const b=e.target.closest('button');if(!b)return;side=+b.dataset.s;press($('#side'),b);hero();all()};
+$('#size').oninput=e=>{const m=e.target.value.toLowerCase().replace(/[$,\s]/g,'').match(/^(\d*\.?\d+)([km]?)/),v=m?m[1]*({k:1e3,m:1e6}[m[2]]??1):0;if(v<1)return;size=Math.min(Math.round(v),1e8);hero();all()};
+$('#size').onblur=e=>e.target.value=size.toLocaleString('en-US');
+$('#again').onclick=load;$('#run').onclick=recheck;
+for(const pre of document.querySelectorAll('pre')){ // one line per command, so a wrapped command still reads as one, and a copy button
+  const text=pre.textContent.trim(),box=document.createElement('div'),b=document.createElement('button');box.className='code';pre.replaceWith(box);
+  pre.replaceChildren(...text.split('\n').map(l=>{const s=document.createElement('span');for(const w of l.split(' ')){const i=document.createElement('i');i.textContent=w;s.append(i,' ')}return s}));
+  Object.assign(b,{type:'button',className:'lnk copy',textContent:'Copy'});b.setAttribute('aria-label','Copy these commands');box.append(b,pre);
+  b.onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(text)}catch{ok=false;getSelection().selectAllChildren(pre)}b.textContent=ok?'Copied':'Selected, press Ctrl C';$('#said').textContent=b.textContent;setTimeout(()=>b.textContent='Copy',1800)};
+}
+let W0=innerWidth,rt;addEventListener('resize',()=>{if(innerWidth==W0)return;W0=innerWidth;clearTimeout(rt);rt=setTimeout(()=>{chart();record()},120)});
+record();miners();ready();load();
+fetch('data.json',{cache:'no-store',signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw Error('data.json '+r.status);return r.json()}).then(d=>{
+  const {forecast,window:w,...rest}=d;Object.assign(D,rest);if(forecast)D.saved={w,f:forecast};S.file='ok';
+},e=>{console.warn(e.message);S.file='failed'}).then(()=>{join();draw();record();miners();ready()});
+document.fonts?.addEventListener('loadingdone',()=>{chart();record()});
+</script>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # Fundcast
 
+This is the plan I wrote at the start, on 3 December 2026. The rules and the numbers have changed since. What is live and measured now is in [README.md](README.md).
+
 Track 1: Build a Subnet
 
 Tagline: A Bittensor subnet where miners forecast tomorrow's funding rate on Hyperliquid perps, and only get paid when they beat a plain 24-hour average.

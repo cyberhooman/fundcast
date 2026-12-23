@@ -1,82 +1,169 @@
 # Fundcast
 
-A Bittensor subnet where miners forecast the next 24 hours of funding on Hyperliquid perps, and only get paid when they beat a plain 24-hour average.
+Tomorrow's funding on Hyperliquid as a range, made by miners on Bittensor subnet 667.
 
-![Fundcast](assets/logo.png)
+A trader is about to open a $100,000 short in SOL to collect funding, and the only number on the screen is what the last hour paid. Fundcast shows what that short will probably pay over the next 24 hours, from a bad case to a good case, before the trade is opened.
 
-It is 08:00 UTC and a vault manager is picking which Hyperliquid perps to farm funding on for the next day. The number on the screen is the last hourly funding print. I tested that number on 10 coins over 40 days. As a guess for the next 24 hours it is 14% worse than a plain average of the last 24 hours. Fundcast gives that manager a range for tomorrow's funding on each coin, from miners who earn nothing unless they beat the average.
+![The page: what a $100,000 short should pay in the next 24 hours](assets/forecast.png)
 
-## Live on testnet
+[Open the live page](https://fundcast-667.vercel.app/). No wallet, no login.
 
-- Subnet 667 on the Bittensor testnet, registered 3 Dec 2026. The first window was scored from 19:00 UTC that day.
-- One validator and 6 demo miners run around the clock on a small Linux server.
-- Since 4 Dec every miner has sent a forecast every hour, and the validator scores every window once the real funding is in.
+## Why the last number is not enough
 
-Measured on 15 Dec 2026, over 253 scored hourly windows (about 10.5 days):
+Funding is the fee longs and shorts pay each other on a perp. Hyperliquid charges it every hour. People short a coin and hold the same coin on the side just to collect it.
 
-| Miner | What it does | Mean skill |
-|---|---|---:|
-| honest2 | 0.6 x 24h mean + 0.4 x 7-day mean, with a range from its own past errors | +0.303 |
-| honest1 | 24h mean, with a range from its own past errors | +0.231 |
-| sybil1 and sybil2 | the same 72h model on two UIDs | +0.102 each |
-| copier | sends honest1's forecast from the hour before | 0 |
-| sprayer | random guesses | -1.25, floored to 0 |
+It does not always go their way. SOL paid the wrong way for 22 days in a row, from 29 January to 19 February 2026. A $10 million short paid $127,228 over those days instead of earning. Over the last year a short on these ten coins paid in 20.6% of all 24 hour windows.
 
-Skill is 1 minus the miner's pinball loss over the pinball loss of the free number (the trailing 24h mean). +0.30 means 30% less loss than the free number. 0 means no better.
+I tested the last hourly payment as a guess for the next 24 hours. Over two years and 173,550 forecasts its error is 13.2% bigger than the error of a plain 24 hour average. The script is `research/claims.py`.
 
-What the numbers show:
+## Check it in 2 minutes
 
-- Both honest models beat the free number in all but 1 or 2 of the 253 windows. The one that also looks at the 7-day mean does better.
-- The copier earned nothing. Every one of its forecasts matched one that was already public, and a copy earns 0.
-- The two Sybil UIDs split one reward. Running the same model twice does not double the pay.
-- The sprayer lost to the free number in 251 of 253 windows and gets 0 weight.
+You need no wallet for any of these.
+
+1. [Open the page](https://fundcast-667.vercel.app/) and pick a coin. The range is read from the Bittensor chain while the page loads.
+2. Press [Score 24 hours again](https://fundcast-667.vercel.app/#check). Your browser gets the real funding from Hyperliquid, scores every forecast of 24 hours, and puts its numbers next to my validator's.
+3. Look at [the validator setting the pay on chain](https://polkadot.js.org/apps/?rpc=wss%3A%2F%2Ftest.finney.opentensor.ai%3A443#/explorer/query/8724963), extrinsic 8724963-0006 on the Bittensor testnet.
+4. Read the feed yourself with plain Python: `python fundcast/read_feed.py HYPE 50000`. It sends one request to the chain and needs no library.
+5. Play the cheats against the pay rules: `pip install numpy`, then `python fundcast/test_rules.py`. It takes about a minute.
+
+![The browser scores 24 hours again and gets the same numbers as the validator](assets/check.png)
+
+## Where it stands on 23 December 2026
+
+- Subnet 667 has run on the Bittensor testnet since 3 December. My 7 miners send a sealed forecast every hour.
+- The feed made 4,240 calls that already came true. Its error is 14.7% smaller than the plain 24 hour average. The 8 in 10 range held 90% of the time.
+- Nobody is paid right now. I found out on 23 December that a miner that always answers 0 could get paid under my old rules. I made the free forecast better and the rules stricter, and none of my first miners is good enough for that. So the pay is burned, and the feed is the free forecast. The record above is that free forecast worked out again for every hour since 4 December.
+- My newest miner, honest3, started the same day. It is in its trial and can be paid from about 29 December.
+
+![How often the range was right, and the error day by day](assets/record.png)
 
 ## How it works
 
-1. Every hour each miner sends 5 quantiles (10%, 25%, 50%, 75%, 90%) of the mean funding rate over the next 24 hours, for 10 perps: BTC, ETH, SOL, XRP, DOGE, HYPE, SUI, AVAX, LINK, BNB.
-2. The forecast goes on chain as a sealed commitment, locked with drand timelock. Nobody can read it until the hour is over, not other miners and not the validator. Miners run no server and open no port.
-3. The chain opens it after the hour. 25 hours later the real funding is public on Hyperliquid.
-4. The validator scores each window with pinball loss against the free number, and keeps a 240-window average per miner. Weights follow the averages, with commit-reveal weights on.
+```mermaid
+flowchart LR
+    M["Miners<br/>10 coins, 5 numbers each"] -->|"sealed with a drand time lock,<br/>every hour"| C[("Bittensor chain")]
+    C -->|"opens when the hour is over"| V["Validator<br/>rules.py"]
+    H["Hyperliquid<br/>the real funding, 24 hours later"] --> V
+    V -->|"pay, set every hour"| C
+    V -->|"one mixed forecast"| C
+    C --> P["Page, bot or vault"]
+```
 
-Rules in the validator:
+1. Every hour a miner sends 5 numbers for each of 10 coins: a low, a high and three in between, for the average funding of the next 24 hours.
+2. The forecast goes on chain inside a time lock. Nobody can open it before the hour is over, me included. A paid miner's forecast opens after 1 hour. A newcomer's stays shut for 26 hours, so nobody can copy it on its way in.
+3. 24 hours later Hyperliquid has published the answer. The validator scores the last 240 hours again.
+4. It mixes the paid miners into one feed and puts that on chain, under one key, for anyone to read.
 
-- A forecast that matches one already public (any miner, the 2 windows before) earns 0.
-- Matching forecasts in the same window split one reward.
-- A window with no forecast counts as 0, so skipping hard days does not pay.
+Miners need no server and open no port. The forecasts are on the Bittensor chain and the answer is on Hyperliquid, so every score can be worked out again without asking me.
 
-Anyone can check the scores. The forecasts are on the Bittensor chain and the truth is on Hyperliquid's public API.
+## How a miner gets paid
+
+The feed starts as a free forecast that anyone can work out: half from the last 24 hours, half from the usual range of the last 30 days. A miner is paid for the error it takes away from that. Nothing else counts.
+
+- The miners are mixed in one by one, the best one first. The validator finds how much of each forecast, and how wide a range, would have cut the error most.
+- To join, a newcomer needs 120 forecasts in the last 240 hours. It must cut another 4% of the error, on top of what the paid miners already cut.
+- It must also add 2% to each simple answer: the 24 hour, 72 hour and 7 day averages, and the usual range of the last 30 days.
+- Miners are compared two by two. One that adds less than 0.3% to what the other already showed is a follower and loses its place.
+- A paid miner that has not helped over the last 10 days earns nothing. After 72 hours of that it is off the list.
+- If nobody is good enough, the pay is burned.
+
+The whole thing is `fundcast/rules.py`, about 160 lines with no chain code in it.
+
+![Who gets paid, and what each miner adds](assets/paid.png)
+
+## What the cheats earned
+
+I played each trick hour by hour on real Hyperliquid funding, against my best miner. There are five stretches of 66 days. I set the rules on four of them. The fifth, March to May 2025, I only ran once, after the rules were final.
+
+| Trick, and what it earned | Mar to May 2025 | Aug to Oct 2025 | Jan to Mar 2026 | May to Aug 2026 | Oct to Dec 2026 |
+|---|---:|---:|---:|---:|---:|
+| Copy the paid miner: as it is, 1 number moved, 2% higher, refreshed, or on 20 keys with noise | 0% | 0% | 0% | 0% | 0% |
+| Run its open code on 1 or 20 keys, or only in calm hours | 0% | 0% | 0% | 0% | 0% |
+| Run its open code with 20 range widths | 0% | 0% | 0% | 0% | 0% |
+| Run its open code with 20 other settings | 41% | 3% | 0% | 0% | 0% |
+| Send the free forecast, the 24 hour average, or 20 random versions | 0% | 0% | 0% | 0% | 0% |
+| Send 20 blends of the 24 hour, 72 hour and 7 day averages | 9% | 0% | 0% | 0% | 0% |
+| Always answer 0, alone on an empty list: starts that got paid | 0 of 18 | 0 of 18 | 0 of 18 | 0 of 18 | 0 of 18 |
+| My weak miner honest2, alone on an empty list: starts that got paid | 8 of 18 | 0 of 18 | 7 of 18 | 0 of 18 | 2 of 18 |
+| My good model honest3: starts that got paid within 20 days | 18 of 18 | 18 of 18 | 18 of 18 | 18 of 18 | 18 of 18 |
+| Its usual wait before the first pay | 121 hours | 121 hours | 121 hours | 162 hours | 170 hours |
+| Error it takes away from the free forecast | 3.8% | 3.6% | 11.6% | 17.3% | 4.7% |
+
+What the rules do not stop yet:
+
+- 20 other settings of my open code took 41% of the pay in the stretch I had not looked at. The feed got better from it, from 4.5% to 6.5% less error, so part of that is fair.
+- 20 blends of simple averages took 9% there, and the feed got a little worse, from 4.5% to 3.2%.
+- When nobody is paid, a weak miner can still get in after a lucky 10 days. My honest2 did in 17 of 90 starts.
+- A paid miner that stops working keeps its pay for 3 to 10 more days, because the score looks back over 10 days.
+- The range misses sudden drops. For the day after 4 December, 22:00 UTC it said DOGE would pay between -5.8% and +12.0% a year. It came in at -30.4%.
+
+All of this can be run again. `python research/fetch_periods.py` gets the funding, `research/all_periods.sh` plays the tricks, and `research/table.py` prints the table above.
+
+## Compared with a real market
+
+[Boros](https://boros.pendle.finance) is a market where people trade Hyperliquid funding with real money. I took 69 of its markets that ended between October 2025 and November 2026, and compared its price 24 hours before the end with my models at the same hour.
+
+| Forecast | Average error, points a year |
+|---|---:|
+| Boros, the market price | 3.34 |
+| honest3, my newest miner | 3.38 |
+| The free forecast | 3.61 |
+| Plain 24 hour average | 4.18 |
+| Last hourly payment | 4.89 |
+
+honest3 was closer than Boros on 8 of the 14 end dates. That is a small test. I also picked what honest3 looks at on data from the same months, which helps it a little, and its 8 in 10 range held only 71% on these markets. What Boros does not have is a range, a fresh 24 hours every hour, and most of the ten coins. The script is `research/boros_test.py`.
+
+![All ten coins, best paid first](assets/coins.png)
+
+## Why this is a subnet
+
+Any single model for funding gets old. The market changes, and the person who built it has to notice. Here a better model takes the place of a worse one after 5 to 7 days, and nobody has to approve it. The answer arrives by itself every hour from a public source, so the scoring needs no judge and no trust in me.
+
+## Who it is for
+
+People who are paid by funding: vaults that short on Hyperliquid and hold the coin, traders who do the same by hand, and bots that move between venues. The ten coins pay about $469 million of funding a year at today's size. Traders already pay between $20 and $1,999 a month for market data tools like Hyperdash and CoinGlass. None of the ones I looked at sells a funding forecast.
+
+The plan is a free feed for one position at a time, and $199 a month for all coins by API with the history of every range. A mainnet slot cost about $28,700 on 23 December, so 12 customers for a year would pay for it. Nobody has paid yet. Finding the first ones is my work for January.
+
+## Mine it
+
+You change one function. The test plays it on 10 days of real funding against the miners that are paid now and tells you if you would be paid. It works on any computer with Python and takes about half a minute.
+
+```
+git clone https://github.com/cyberhooman/fundcast
+cd fundcast/fundcast
+pip install numpy
+python mine.py test
+```
+
+Open `mine.py`, change `predict()`, run it again. As it comes it sends the same as my miner honest2, which is not good enough. When the test says you would be paid, send it (Linux, because the Bittensor library has no Windows version):
+
+```
+pip install bittensor
+btcli -n test tx burned-register --netuid 667
+python mine.py send --wallet NAME --hotkey NAME
+```
+
+Joining cost me 0.0005 test TAO on 23 December.
 
 ## Files
 
-- `fundcast/fundcast.py`: shared code. Hyperliquid funding, encoding a forecast into 104 bytes, pinball loss, the copy check.
-- `fundcast/miners.py`: the 6 demo miners in one process.
-- `fundcast/validator.py`: collects opened forecasts, scores them, sets weights.
-- `fundcast/test_scoring.py`: scoring tests.
-- `fundcast/deploy/`: the two systemd units, capped at 400 MB and half a CPU each.
-- `ops/register_subnet.py`: waits for the chain-wide registration window and registers the subnet.
-- `research/baseline_check.py`: the test behind "the last print is 14% worse than the 24h mean".
+- `fundcast/rules.py` how the pay is worked out, `fundcast/test_rules.py` the cheats against it.
+- `fundcast/fundcast.py` the shared parts: Hyperliquid funding, the free forecast, the 104 byte message.
+- `fundcast/validator.py` stores the sealed forecasts, opens them, sets the pay and publishes the feed.
+- `fundcast/miners.py` my 7 demo miners, `fundcast/regress.py` the model honest3 sends.
+- `fundcast/mine.py` for your own miner, `fundcast/read_feed.py` to read the feed.
+- `fundcast/publish.py` settles every window again from the raw forecasts and writes the page's data file.
+- `site/` the page. `research/` every test behind a number in this text. `python research/fetch_periods.py` gets the data for them.
 
-## Run it
-
-Needs Linux and Python 3.10+ (the Bittensor SDK v11 has no Windows wheel).
-
-```
-python -m venv .venv && . .venv/bin/activate
-pip install bittensor
-cd fundcast
-python test_scoring.py
-python miners.py --netuid 667      # needs the demo hotkeys registered on the subnet
-python validator.py --netuid 667   # needs the owner hotkey
-```
+To run the validator you need Linux, Python 3.10 or newer and the subnet's validator key: `python validator.py --netuid 667`.
 
 ## What comes next
 
-- A combined forecast from all miners, compared with the 24h mean as pinball loss in %.
-- A public page that shows tomorrow's range per coin and how often past ranges held.
-- Open the subnet to outside miners.
+- 29 December: see if honest3 passes its trial, and write down the result either way.
+- January: outside miners, and the first people who use the range before they open a trade.
+- Not part of this: other exchanges, other time frames, any trading.
 
-Cut on day one: other venues, other horizons, any trading.
+## About me
 
-## About
-
-Solo builder from Indonesia. Built for the Bittensor Global Hackathon, Track 1.
+I build trading tools on my own, from Indonesia. This is my entry for the Bittensor Global Hackathon, Track 1. A forecast is not advice.

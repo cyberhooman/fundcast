@@ -6,7 +6,10 @@ the forecast opens on chain at H+1, so a late miner could know that print.
 """
 import base64
 import json
+import os
 import struct
+import time
+import urllib.error
 import urllib.request
 
 COINS = ["BTC", "ETH", "SOL", "XRP", "DOGE", "HYPE", "SUI", "AVAX", "LINK", "BNB"]
@@ -19,19 +22,73 @@ FMT = ">I50h"  # window hour, then 5 quantiles for each of the 10 coins
 def post(body):
     req = urllib.request.Request("https://api.hyperliquid.xyz/info", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
-    return json.load(urllib.request.urlopen(req, timeout=30))
+    for wait in (15, 30, 45, None):
+        try:
+            return json.load(urllib.request.urlopen(req, timeout=30))
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or wait is None:
+                raise
+            time.sleep(wait)  # Hyperliquid allows about 25 full pages a minute per address
 
 
-def funding(coin, start_hour, end_hour):
-    """Hourly funding prints {unix hour: rate} from start_hour to end_hour."""
+def funding(coin, start_hour, end_hour, pause=0, premium=None):
+    """Hourly funding prints {unix hour: rate} from start_hour to end_hour. `pause` seconds between full pages.
+    premium = a dict that gets the premium behind each payment, from the same answer."""
     out, t = {}, start_hour * HOUR * 1000
     while True:
         page = post({"type": "fundingHistory", "coin": coin, "startTime": t, "endTime": end_hour * HOUR * 1000 + 999})
         for r in page:
             out[round(r["time"] / 1000 / HOUR)] = float(r["fundingRate"])
+            if premium is not None:
+                premium[round(r["time"] / 1000 / HOUR)] = float(r["premium"])
         if len(page) < 500:  # the API pages at 500 rows
             return out
         t = page[-1]["time"] + 1
+        time.sleep(pause)
+
+
+def update(prints, days, end, pause=0, premium=None):
+    """Bring {coin: {hour: rate}} up to hour `end`, `days` deep. Only fetches what is missing.
+    premium = another {coin: {hour: value}} to keep up to date in the same way."""
+    for c in COINS:
+        have = prints.setdefault(c, {})
+        more = None if premium is None else premium.setdefault(c, {})
+        start = end - days * 24
+        if have and min(have) <= start + 2:
+            hole = next((k for k in range(start + 3, end) if k not in have), end)  # a payment that was posted late
+            have.update(funding(c, min(max(have) - 2, hole), end, pause, more))
+        else:
+            have.update(funding(c, start, end, pause, more))
+        for k in range(min(have, default=end) + 1, end - 48):  # two days late, it is not coming: use the hour before
+            have.setdefault(k, have[k - 1])
+        for d in (have, more or {}):
+            for k in [k for k in d if k < start - 48]:
+                del d[k]
+    return prints
+
+
+def save(obj, path):
+    with open(path + ".tmp", "w") as f:
+        json.dump(obj, f, separators=(",", ":"))
+    os.replace(path + ".tmp", path)
+
+
+def sign(text, hotkey):
+    """What gets sealed: the forecast plus the sender's own key. Sealed bytes are public, so without
+    this anyone could resend another miner's seal as their own before it opens."""
+    return f"{text}|{hotkey[-16:]}"
+
+
+def signed_by(text, hotkey):
+    return text.partition("|")[2] == hotkey[-16:]
+
+
+def lanes(h):
+    """The two ways to seal a forecast for window h: (hours sealed, channel, unix time it opens).
+
+    1h: opens when the hour ends. For miners on the paid list, so the feed is fresh.
+    26h: opens after the answer is known, so nobody can copy a newcomer on its way in."""
+    return [(1, h % 2, (h + 1) * HOUR), (26, 2 + h % 28, (h + 27) * HOUR)]
 
 
 def mean_of(prints, hours):
@@ -47,6 +104,53 @@ def trailing(prints, h, n=24):
 def target(prints, h):
     """The truth for window h: mean of the prints at h+2 .. h+25, or None if not all in."""
     return mean_of(prints, range(h + 2, h + 26))
+
+
+def rolling(prints, lo, hi, n=24):
+    """{k: mean of the n prints ending at k} for k in lo..hi, skipping any k with a print missing."""
+    out, run, have = {}, 0.0, 0
+    for k in range(lo - n + 1, hi + 1):
+        if k in prints:
+            run, have = run + prints[k], have + 1
+        if k - n >= lo - n + 1 and k - n in prints:
+            run, have = run - prints[k - n], have - 1
+        if k >= lo and have == n:
+            out[k] = run / n
+    return out
+
+
+def with_range(point, m24, h, days=30):
+    """Turn a point guess into 5 quantiles by adding this guess's own past errors.
+
+    point = {hour: guess}, m24 = {hour: 24h mean}. The truth of window k is m24[k + 25],
+    so only windows already settled at h (k <= h - 26) are used."""
+    errs = sorted(m24[k + 25] - point[k] for k in range(h - days * 24, h - 25) if k in point and k + 25 in m24)
+    return [point[h] + errs[int(q * (len(errs) - 1))] for q in QS]
+
+
+def simple_forecasts(means, h, days=30):
+    """Four answers anyone can work out in a line: the 24h, 72h and 7 day averages, each with a range from its own past
+    errors, and the usual spread of the 24h means over the last 30 days. A newcomer has to add something to each of them.
+    means = {coin: [rolling 24h, 72h and 168h means]}."""
+    out = [{}, {}, {}, {}]
+    for c in COINS:
+        m = means[c][0]
+        for o, point in zip(out, means[c]):
+            o[c] = with_range(point, m, h)
+        usual = sorted(m[k] for k in range(h - days * 24 + 26, h + 1) if k in m)
+        out[3][c] = [usual[int(q * (len(usual) - 1))] for q in QS]
+    return out
+
+
+def free_forecast(prints, h, days=30):
+    """What anyone gets for free, per coin. Half of it is the last 24h mean with a range from its own past errors,
+    half is the plain spread of the 24h means over the last 30 days. Miners are paid for what they add to this."""
+    out = {}
+    for c in COINS:
+        m = rolling(prints[c], h - days * 24, h)
+        usual = sorted(m[k] for k in range(h - days * 24 + 26, h + 1) if k in m)
+        out[c] = [(a + usual[int(q * (len(usual) - 1))]) / 2 for a, q in zip(with_range(m, m, h), QS)]
+    return decode(encode(h, out))[1]  # same rounding as a miner's payload
 
 
 def encode(h, forecast):

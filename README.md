@@ -1,6 +1,6 @@
 # Fundcast
 
-Tomorrow's funding on Hyperliquid as a range, made by miners on Bittensor subnet 667.
+Tomorrow's funding on Hyperliquid as a range, on Bittensor subnet 667. Miners are paid only for making it better.
 
 A trader is about to open a $100,000 short in SOL to collect funding, and the only number on the screen is what the last hour paid. Fundcast shows what that short will probably pay over the next 24 hours, from a bad case to a good case, before the trade is opened.
 
@@ -14,7 +14,17 @@ Funding is the fee longs and shorts pay each other on a perp. Hyperliquid charge
 
 It does not always go their way. SOL paid the wrong way for 22 days in a row, from 29 January to 19 February 2026. A $10 million short paid $127,228 over those days instead of earning. Over the last year a short on these ten coins paid instead of earning in 20.6% of all 24 hour windows.
 
-I tested the last hourly payment as a guess for the next 24 hours. Over two years and 173,550 forecasts its error is 13.2% bigger than the error of a plain 24 hour average. The script is `research/claims.py`.
+I tested the last hourly payment as a guess for the next 24 hours. Over almost two years and 173,550 forecasts its error is 13.2% bigger than the error of a plain 24 hour average. The script is `research/claims.py`.
+
+It matters most when the two disagree. In 37% of the hours since January 2025 the last payment and my free forecast were more than 5% a year apart. In those hours, on a $100,000 short:
+
+| The guess | Misses by, per day |
+|---|---:|
+| The last hourly payment | $32 |
+| Plain 24 hour average | $24 |
+| The free forecast on the page | $21 |
+
+What it can't do: when the last payment says you earn and my forecast says you pay, the forecast is right only 48% of the time. That is a coin toss, so read the range and not the sign. The script is `research/disagree.py`, on 166,330 forecasts.
 
 ## Check it in 2 minutes
 
@@ -28,12 +38,12 @@ You need no wallet for any of these.
 
 ![The browser scores 24 hours again and gets the same numbers as the validator](assets/check.png)
 
-## Where it stands on 23 December 2026
+## Where it stands on 24 December 2026
 
 - Subnet 667 has run on the Bittensor testnet since 3 December. My 7 miners send a sealed forecast every hour.
 - The track record on the page is worked out again every hour, for every hour since the start. The job stops if one of them no longer matches what my validator paid out.
-- The feed made 4,240 calls that already came true. Its error is 14.7% smaller than the plain 24 hour average. The 8 in 10 range held 90% of the time.
-- Nobody is paid right now. I found out on 23 December that a miner that always answers 0 could get paid under my old rules. I made the free forecast better and the rules stricter, and none of my first miners is good enough for that. So the pay is burned, and the feed is the free forecast. The 4,240 calls are that free forecast, worked out again for every hour since 4 December.
+- The free forecast has 4,410 calls that already came true. Its error is 14% smaller than the plain 24 hour average. The 8 in 10 range held 90% of the time. It should be 80%, so it has been too wide.
+- Nobody is paid right now. I found out on 23 December that a miner that always answers 0 could get paid under my old rules. I made the free forecast better and the rules stricter, and none of my first miners is good enough for that. So the pay is burned, and the feed is the free forecast. The 4,410 calls are that free forecast, worked out again for every hour since 4 December.
 - My newest miner, honest3, started the same day. It is in its trial and can be paid from about 29 December.
 
 ![How often the range was right, and the error day by day](assets/record.png)
@@ -59,7 +69,7 @@ Miners need no server and open no port. The forecasts are on the Bittensor chain
 
 ## How a miner gets paid
 
-The feed starts as a free forecast that anyone can work out: half from the last 24 hours, half from the usual range of the last 30 days. A miner is paid for the error it takes away from that. Nothing else counts.
+The feed starts as a free forecast that anyone can work out: half from the last 24 hours, half from the usual range of the last 30 days. A miner is paid for the error it takes away from that. Nothing else counts. The pay is split by how much each one takes away, so a miner that is alone on the list gets all of it, even for a small gain.
 
 - The miners are mixed in one by one, the best one first. The validator finds how much of each forecast, and how wide a range, would have cut the error most.
 - To join, a newcomer needs 120 forecasts in the last 240 hours. It must cut another 4% of the error, on top of what the paid miners already cut.
@@ -87,13 +97,14 @@ I played each trick hour by hour on real Hyperliquid funding, against my best mi
 | Always answer 0, alone on an empty list: starts that got paid | 0 of 18 | 0 of 18 | 0 of 18 | 0 of 18 | 0 of 18 |
 | My weak miner honest2, alone on an empty list: starts that got paid | 8 of 18 | 0 of 18 | 7 of 18 | 0 of 18 | 2 of 18 |
 | My good model honest3: starts that got paid within 20 days | 18 of 18 | 18 of 18 | 18 of 18 | 18 of 18 | 18 of 18 |
-| Its usual wait before the first pay | 121 hours | 121 hours | 121 hours | 162 hours | 170 hours |
+| Its usual wait before the first pay (27 hours longer live, because a score needs the real funding first) | 121 hours | 121 hours | 121 hours | 162 hours | 170 hours |
 | Error it takes away from the free forecast | 3.8% | 3.6% | 11.6% | 17.3% | 4.7% |
 
 What the rules do not stop yet:
 
 - 20 other settings of my open code took 41% of the pay in the stretch I had not looked at. The feed got better from it, from 4.5% to 6.5% less error, so part of that is fair.
 - 20 blends of simple averages took 9% there, and the feed got a little worse, from 4.5% to 3.2%.
+- A paid miner that stops its own work and copies a newcomer kept 29% of the pay in that stretch, and the feed got 2 points worse.
 - When nobody is paid, a weak miner can still get in after a lucky 10 days. My honest2 did in 17 of 90 starts.
 - A paid miner that stops working keeps its pay for 3 to 10 more days, because the score looks back over 10 days.
 - The range misses sudden drops. For the day after 4 December, 22:00 UTC it said DOGE would pay between -5.8% and +12.0% a year. It came in at -30.4%.
@@ -118,13 +129,13 @@ honest3 was closer than Boros on 8 of the 14 end dates. That is a small test. I 
 
 ## Why this is a subnet
 
-Any single model for funding gets old. The market changes, and the person who built it has to notice. Here a better model takes the place of a worse one after 5 to 7 days, and nobody has to approve it. The answer arrives by itself every hour from a public source, so the scoring needs no judge and no trust in me.
+Any single model for funding gets old. The market changes, and the person who built it has to notice. Here a better model can start earning after 6 to 8 days, and nobody has to approve it. The answer arrives by itself every hour from a public source, so the scoring needs no judge and no trust in me.
 
 ## Who it is for
 
-People who are paid by funding: vaults that short on Hyperliquid and hold the coin, traders who do the same by hand, and bots that move between venues. The ten coins pay about $469 million of funding a year at today's size. Traders already pay between $20 and $1,999 a month for market data tools like Hyperdash and CoinGlass. None of the ones I looked at sells a funding forecast.
+People who are paid by funding: vaults that short on Hyperliquid and hold the coin, traders who do the same by hand, and bots that move between venues. The ten coins pay about $469 million of funding a year. That is last year's average rate on today's open positions. Traders already pay between $20 and $1,999 a month for market data tools like Hyperdash and CoinGlass. None of the ones I looked at sells a funding forecast.
 
-The plan is a free feed for one position at a time, and $199 a month for all coins by API with the history of every range. A mainnet slot cost about $28,700 on 23 December, so 12 customers for a year would pay for it. Nobody has paid yet. Finding the first ones is my work for January.
+The plan is a free feed for one position at a time, and $199 a month for all coins by API with the history of every range. A mainnet slot cost about $28,700 on 23 December, so 12 customers for a year would pay for the slot, not for my time or a server. Nobody has paid yet. Finding the first ones is my work for January.
 
 ## Mine it
 

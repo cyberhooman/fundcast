@@ -4,7 +4,7 @@ Tomorrow's funding on Hyperliquid as a range, on Bittensor subnet 667. Miners ar
 
 A trader is about to open a $100,000 short in SOL to collect funding, and the only number on the screen is what the last hour paid. Fundcast shows what that short will probably pay over the next 24 hours, from a bad case to a good case, before the trade is opened.
 
-![The page: what a $100,000 short should pay in the next 24 hours](assets/forecast.png)
+![The page: what the last payment says a $100,000 short will collect, and what Fundcast says](assets/forecast.png)
 
 [Open the live page](https://fundcast-667.vercel.app/). No wallet, no login.
 
@@ -31,7 +31,7 @@ What it can't do: when the last payment says you earn and my forecast says you p
 You need no wallet for any of these.
 
 1. [Open the page](https://fundcast-667.vercel.app/) and pick a coin. The range is read from the Bittensor chain while the page loads.
-2. Press [Score 24 hours again](https://fundcast-667.vercel.app/#check). Your browser gets the real funding from Hyperliquid, scores every forecast of 24 hours, and puts its numbers next to my validator's.
+2. Press [Check our scores, no wallet](https://fundcast-667.vercel.app/#check). Your browser gets the real funding from Hyperliquid, scores every forecast of 24 hours, and puts its numbers next to my validator's.
 3. Look at [the validator setting the pay on chain](https://polkadot.js.org/apps/?rpc=wss%3A%2F%2Ftest.finney.opentensor.ai%3A443#/explorer/query/8724963), extrinsic 8724963-0006 on the Bittensor testnet.
 4. Read the feed yourself with plain Python: `python fundcast/read_feed.py HYPE 50000`. It sends one request to the chain and needs no library.
 5. Play the cheats against the pay rules: `pip install numpy`, then `python fundcast/test_rules.py`. It takes about a minute.
@@ -46,7 +46,7 @@ You need no wallet for any of these.
 - Nobody is paid right now. I found out on 23 December that a miner that always answers 0 could get paid under my old rules. I made the free forecast better and the rules stricter, and none of my first miners is good enough for that. So the pay is burned, and the feed is the free forecast. The 4,410 calls are that free forecast, worked out again for every hour since 4 December.
 - My newest miner, honest3, started the same day. It is in its trial and can be paid from about 29 December.
 
-![How often the range was right, and the error day by day](assets/record.png)
+![How often the range was right, one forecast a day](assets/record.png)
 
 ## How it works
 

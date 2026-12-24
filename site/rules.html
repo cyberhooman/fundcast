@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fundcast: the rules, the cheats and the tests</title>
+<meta name="description" content="How miners on Bittensor subnet 667 get paid, which cheats earned nothing, what still gets through, and every test behind the numbers.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0c1311" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="logo.png">
+<link rel="preload" href="font.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fundcast.css">
+<style>
+.head{padding-top:34px}.head h1{font-size:clamp(34px,4.3vw,54px);font-weight:800}
+.toc{display:flex;flex-wrap:wrap;gap:6px 20px;margin:20px 0 0;padding:0;list-style:none;font-size:16px}.toc a{display:inline-block;padding:3px 0}
+section h2{font-size:clamp(26px,3vw,36px)}section p+p{margin-top:10px}
+.txt{max-width:72ch}.txt li{margin:0 0 9px;padding-left:2px}.txt ul,.txt ol{margin:18px 0 0;padding-left:20px}.txt p{margin-top:14px}
+.wide{margin-top:26px}.scroll{overflow-x:auto}
+.five{table-layout:fixed;min-width:640px;font-size:15px}.five td{white-space:nowrap}.five thead th.n{width:12.5%}.five th[scope=row]{font-weight:500}.five .hd th{font-weight:500;color:var(--mute);font-size:14px;line-height:1.3;padding:26px 14px 9px 0;vertical-align:bottom}
+.err{max-width:760px}.err th[scope=row]{font-weight:500}.err .b{width:46%}.err i{display:block;height:16px;border-radius:0 4px 4px 0;background:var(--edge)}.err .us i{background:var(--ours)}
+#tbl tbody td{white-space:nowrap}#tbl .bar{width:42%;padding:0 26px 0 30px}#tbl .bar svg{height:45px}#tbl thead .bar{padding-block:8px 9px}#tbl thead .bar div{position:relative}#tbl thead i{position:absolute;top:0;right:auto;font-style:normal;transform:translateX(-50%)}#tbl thead .bar div.r{text-align:right}
+.ctl{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:20px 0 14px}
+#daily{min-height:240px;margin-top:22px}
+pre{background:var(--soft);border-radius:8px;padding:14px 16px;margin:10px 0 0;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+pre span{display:block;padding-left:1.4em;text-indent:-1.4em}pre span+span{margin-top:4px}pre i{font-style:normal;display:inline-block;max-width:100%;text-indent:0}
+.code{position:relative;max-width:760px}.copy{position:absolute;right:0;bottom:calc(100% + 4px);font-size:14.5px;padding:4px 0 4px 8px}
+h3{font-size:20px;font-weight:700;margin-top:34px}
+@media(max-width:820px){
+/* the two long tables turn into one small block per row */
+.stack,.stack tbody{display:block}.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.stack tbody tr{display:grid;border-bottom:1px solid var(--line);padding:14px 0}.stack tbody tr:first-child{border-top:1px solid var(--line)}
+.stack td,.stack tbody th{display:block;border:0;padding:0}.stack td[data-l]:before{content:attr(data-l) " ";color:var(--mute);font-weight:400}
+#tbl tbody tr{grid-template-columns:auto auto auto;justify-content:space-between;gap:0 12px;padding:11px 0}#tbl tbody th{grid-column:1/3;font-size:18px}#tbl tbody .f{font-size:18px}#tbl .bar{grid-column:1/-1;width:auto;padding:0}#tbl .bar svg{height:34px}#tbl .s{font-size:14px;text-align:left!important;white-space:normal}#tbl .s:last-child{text-align:right!important}
+#miners tbody tr{grid-template-columns:1fr auto;gap:4px 14px}#miners .share{grid-row:1;grid-column:2;font-size:18px}#miners .share:before{font-size:14px}#miners td:not(.share){grid-column:1/-1}#miners td[data-l]:not(.share){display:flex;gap:12px;font-size:15px}#miners td[data-l]:not(.share):before{flex:1;text-align:left}
+.err .b{width:32%}pre{font-size:13px;padding:13px 14px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#top">Skip to the text</a>
+<header><div class="w"><a class="logo" href="index.html"><i></i>Fundcast</a>
+<nav aria-label="Main"><a href="index.html">Forecast</a><a href="rules.html" aria-current="page">Rules</a><a href="https://github.com/cyberhooman/fundcast">GitHub</a></nav></div></header>
+<main id="top" tabindex="-1" style="outline:0">
+<div class="w head"><h1>The rules, the cheats and the tests</h1>
+<p class="lead">I built Fundcast alone, so on this page I say I. Here is everything the front page leaves out, the bad results too.</p>
+<ul class="toc"><li><a href="#rules">Pay rules</a></li><li><a href="#who">Miners now</a></li><li><a href="#cheats">Cheats</a></li><li><a href="#holes">What still gets through</a></li><li><a href="#how">Start to finish</a></li><li><a href="#widest">The widest gap</a></li><li><a href="#days">Day by day</a></li><li><a href="#boros">Against a market</a></li><li><a href="#all">All coins</a></li><li><a href="#mine">Mine it</a></li></ul></div>
+
+<section id="rules"><div class="w"><h2>How a miner gets paid</h2><div class="txt"><ul>
+<li>The feed starts as the free forecast: half the last 24 hours and half the usual spread of the last 30 days. The validator mixes the miners in one by one, and the one that adds most by itself goes first. It works out how much of each miner to use, and how wide its range should be, so that the error falls the most. The pay is the error each one cuts.</li>
+<li>To join, a newcomer must have sent at least 120 of the last 240 hours. It must also cut another 4% of the free forecast's error, on top of what the paid miners already cut.</li>
+<li>A newcomer must also add at least 2% to each simple answer anyone can work out: the 24 hour, 72 hour and 7 day averages, and the usual range of the last 30 days. A paid miner that falls back to one of those simple answers earns nothing.</li>
+<li>Miners are compared two by two. One that adds less than 0.3% to what the other already showed is a follower and gets nothing.</li>
+<li>A paid miner that has not helped over the last 10 days earns nothing. After 72 hours of that it loses its place.</li>
+<li>If nobody is good enough, the pay is burned.</li>
+<li>Splitting one good model over more keys never earned more than 1 point above the best single key in my tests.</li></ul></div></div></section>
+
+<section id="who"><div class="w"><h2>The miners right now</h2><div id="paidlead"></div><div class="wide"><table id="miners" class="stack"></table></div></div></section>
+
+<section id="cheats"><div class="w"><h2>Cheats that earned 0%</h2><div class="txt"><p>Each one was played on 30 days of real funding, with honest3 as the paid miner. You can run them again with <code>python test_rules.py</code>.</p>
+<ul><li>Copying the paid miner</li><li>Copying it with one number moved 1%</li><li>Copying it 2% higher</li><li>Copying it and adding the newest public funding</li><li>Copying it on 20 keys with noise</li><li>Running honest3's open code on a second key</li><li>Running it on 20 keys, each with its own range width</li><li>Running it in calm hours only</li><li>Sending the free forecast as it is</li><li>Always answering 0</li><li>Random guesses on 20 keys</li><li>Getting paid, then stopping work and copying a better newcomer</li></ul></div>
+<h3>The same tricks on five stretches of real funding</h3><p class="lead">I set the rules on four of these stretches. The first column I ran only once, after the rules were final. Each one is 66 days.</p>
+<div class="scroll wide" tabindex="0" role="region" aria-label="Test results on five stretches"><table class="five"><thead><tr><th scope="col">Share of the pay it took<th scope="col" class="n">Mar to May 2025<th scope="col" class="n">Aug to Oct 2025<th scope="col" class="n">Jan to Mar 2026<th scope="col" class="n">May to Aug 2026<th scope="col" class="n">Oct to Dec 2026</tr></thead><tbody><tr><th scope="row">Copy the paid miner, 5 ways<td class="n">0%<td class="n">0%<td class="n">0%<td class="n">0%<td class="n">0%</tr><tr><th scope="row">Run my open code on 1 or 20 keys, any range width<td class="n">0%<td class="n">0%<td class="n">0%<td class="n">0%<td class="n">0%</tr><tr><th scope="row">Run my open code with 20 other settings<td class="n">41%<td class="n">3%<td class="n">0%<td class="n">0%<td class="n">0%</tr><tr><th scope="row">Send 20 blends of simple averages<td class="n">9%<td class="n">0%<td class="n">0%<td class="n">0%<td class="n">0%</tr></tbody><tbody><tr class="hd"><th scope="col">Starts that got paid when nobody else was<th scope="col" class="n">Mar to May 2025<th scope="col" class="n">Aug to Oct 2025<th scope="col" class="n">Jan to Mar 2026<th scope="col" class="n">May to Aug 2026<th scope="col" class="n">Oct to Dec 2026</tr><tr><th scope="row">Always answer 0<td class="n">0/18<td class="n">0/18<td class="n">0/18<td class="n">0/18<td class="n">0/18</tr><tr><th scope="row">My weak miner honest2<td class="n">8/18<td class="n">0/18<td class="n">7/18<td class="n">0/18<td class="n">2/18</tr><tr><th scope="row">My better model honest3<td class="n">18/18<td class="n">18/18<td class="n">18/18<td class="n">18/18<td class="n">18/18</tr></tbody></table></div></div></section>
+
+<section id="holes"><div class="w"><h2>What the rules do not stop yet</h2><div class="txt"><ul>
+<li>Someone can take my open code and try 20 other settings on 20 keys. In one of the five stretches that took 41% of the pay. The feed got better from it, so part of that is fair.</li>
+<li>A paid miner that stops its own work and copies a newcomer earned nothing in the 30 day test, but in the March to May 2025 stretch it kept 29% of the pay, and the feed got 2 points worse.</li>
+<li>20 blends of simple averages took 9% in one stretch, and the feed got a little worse.</li>
+<li>When nobody is paid, a weak miner can still get in after a lucky 10 days. My honest2 did in 17 of 90 starts.</li>
+<li>A paid miner that stops working keeps its pay for 3 to 10 more days, because the score looks back over 10 days.</li>
+<li>The range misses sudden drops. For the day after 4 December, 22:00 UTC it said DOGE would pay between -5.8% and +12.0% a year. It came in at -30.4%.</li>
+<li>Days before 23 December are replayed with today's rules. The live validator used older rules then.</li></ul></div></div></section>
+
+<section id="how"><div class="w"><h2>One forecast, start to finish</h2><p class="lead">Miners need no server. The forecasts live on the Bittensor chain and the truth lives on Hyperliquid, so anyone can check every score. This is the forecast made at noon.</p>
+<div class="txt"><ol><li>12:00 to 13:00, seal. Each miner locks its range for 10 coins with a drand time lock and puts it on chain before the hour ends. Nobody can read it yet, me included.</li><li>13:00, open. A paid miner's range opens when the hour ends. A newcomer's stays shut for 26 hours, so nobody can copy it on its way in. The validator starts from my free forecast, mixes the paid miners in, and puts the finished feed on chain.</li><li>14:00 to 13:00 the next day, wait. Hyperliquid pays funding 24 more times. Those payments are the answer.</li><li>Just after that, pay. The validator scores the last 240 hours again, works out how much error each miner cuts, and sets the pay on chain. If nobody cuts enough, the pay is burned.</li></ol>
+<p>The error is the pinball loss of the range, added up over the ten coins, in millionths of the hourly rate. Lower is better. The check on the front page shows it per hour.</p></div></div></section>
+
+<section id="widest"><div class="w"><h2>The coin the front page opens on</h2><div class="txt">
+<p>For each of the ten coins the page takes the last hourly payment as if it held for 24 hours, and my middle number for the next 24 hours. The coin where the two are furthest apart in dollars opens the page. It is worked out from live data each time you load it. I do not pick it.</p>
+<p>When no coin is more than 5% a year apart, that is $13.70 a day on $100,000, the page says that the two nearly agree. That was so in 6% of the hours I tested.</p></div>
+<h3>That pick on old funding</h3><p class="lead">16,633 hours, 28 January 2025 to 22 December 2026, one coin an hour, $100,000. The script is <code>research/widest.py</code>.</p>
+<div class="wide"><table class="err"><thead><tr><th scope="col" colspan="2">The guess<th scope="col" class="n">Misses by, per day</tr></thead><tbody><tr><th scope="row">The last payment<td class="b"><i style="width:100%"></i><td class="n">$46</tr><tr><th scope="row">Plain 24 hour average<td class="b"><i style="width:53.6%"></i><td class="n">$25</tr><tr class="us"><th scope="row">My middle number<td class="b"><i style="width:49%"></i><td class="n">$23</tr></tbody></table></div>
+<div class="txt"><ul><li>My number was closer than the last payment in 68% of the hours. Against the plain average it was closer in only 51%, so most of the gain is from not trusting one single hour.</li>
+<li>On these coins the 8 in 10 range held 74% of the time. The widest gap comes in wild hours, and there the range is a bit too narrow.</li>
+<li>When the last payment says you earn and my forecast says you pay, my side is right only 48% of the time. That is a coin toss, so read the range and not the sign. The other way round it is 61%. That is over all coins and hours, the script is <code>research/disagree.py</code>.</li>
+<li>I chose the recipe on 23 December, after testing it on data that includes these days. So this is a test on old funding, not a record of forecasts from back then.</li></ul></div></div></section>
+
+<section id="days"><div class="w"><h2>The record, day by day</h2><p class="lead" id="reclead"></p><div id="daily"></div><p class="note">I picked the recipe of the free forecast on 23 December, after testing it on data that includes these days. So the days before 23 December are worked out again, not forecasts from back then.</p></div></section>
+
+<section id="boros"><div class="w"><h2>Compared with a market</h2><div class="txt"><p><a href="https://boros.pendle.finance">Boros</a> is a market where people trade Hyperliquid funding with real money. I took 69 of its markets that ended between October 2025 and November 2026, and compared its price 24 hours before the end with what my models say at that same hour.</p></div>
+<div class="wide"><table class="err"><thead><tr><th scope="col" colspan="2">Forecast, 24 hours before the end<th scope="col" class="n">Average error</tr></thead><tbody><tr><th scope="row">Boros<span class=tag>the market price</span><td class="b"><i style="width:68.3%"></i><td class="n">3.34</tr><tr class="us"><th scope="row">honest3<span class=tag>my newest miner</span><td class="b"><i style="width:69.1%"></i><td class="n">3.38</tr><tr class="us"><th scope="row">my free forecast<span class=tag>no miner in it</span><td class="b"><i style="width:73.8%"></i><td class="n">3.61</tr><tr class="us"><th scope="row">honest2<span class=tag>my older miner</span><td class="b"><i style="width:78.9%"></i><td class="n">3.86</tr><tr><th scope="row">plain 24 hour average<td class="b"><i style="width:85.5%"></i><td class="n">4.18</tr><tr><th scope="row">last payment<td class="b"><i style="width:100%"></i><td class="n">4.89</tr></tbody></table></div>
+<p class="note">In percentage points a year, so 3.34 means the forecast was off by 3.34 points on average. Lower is better. The script is <code>research/boros_test.py</code>.</p>
+<div class="txt"><p>Boros came closest on average, with honest3 right behind it. honest3 was the closer one on 8 of the 14 dates these markets ended on, so the two are too close to tell apart.</p><p>This flatters honest3 a little, because I chose its inputs on data from the same months. Its 8 in 10 range held only 71% of the time on these 69 markets, so it was too narrow.</p><p>What Boros does not give you is a range, a new 24 hours every hour, and most of these coins. On 23 December it had Hyperliquid markets open for three of the ten, BTC, ETH and HYPE.</p></div></div></section>
+
+<section id="all"><div class="w"><h2>All ten coins, best paid first</h2>
+<div class="ctl"><div class="seg" id="side" role="group" aria-label="Side"><button type="button" data-s="1" aria-pressed="true">Short</button><button type="button" data-s="-1" aria-pressed="false">Long</button></div><label class="size">Position $<input id="size" inputmode="decimal" autocomplete="off" value="100,000" aria-label="Position size in dollars"></label></div>
+<p class="lead" id="alllead" style="margin-bottom:14px"></p><table id="tbl" class="stack"></table></div></section>
+
+<section id="mine"><div class="w"><h2>Got a better forecast? Mine it</h2><p class="lead">You change one function. The test plays it on 10 days of real funding against my free forecast and the miners that are paid now, and tells you if you would be paid.</p>
+<h3>1. Test your idea, no wallet</h3><pre>git clone https://github.com/cyberhooman/fundcast
+cd fundcast/fundcast
+pip install numpy
+python mine.py test</pre><div class="txt"><p>Works on any computer with Python. Open <code>mine.py</code>, change <code>predict()</code>, run it again. <span id="asis">As it comes it sends the same as honest2, which is not enough to be paid.</span></p></div>
+<h3>2. Send it to testnet</h3><pre>pip install bittensor
+btcli -n test tx burned-register --netuid 667
+python mine.py send --wallet NAME --hotkey NAME</pre><div class="txt"><p>Linux only for this step. Joining cost me 0.0005 test TAO on 23 December. You must send for at least 120 hours before you can be paid. In my tests the median wait for my better model was 121 to 170 hours. Add 27 hours to that, because a forecast is scored only after its 24 hours are over.</p></div></div></section>
+</main>
+<footer><div class="w"><p>Bittensor testnet, subnet 667. Built by one person in Indonesia for the Bittensor Global Hackathon. A forecast is not advice.</p></div></footer>
+<p class="sr" id="said" role="status"></p>
+<script src="fundcast.js"></script>
+<script>
+function all(){
+  const F=shown(),s=side>0?'short':'long',none=!F&&S.chain!='wait'&&S.file!='wait',held=c=>D.record?Math.round(D.record.per_coin[c]*100)+'%':S.file=='wait'?ph('34px'):'no data';
+  $('#alllead').textContent=none?'There is no forecast to show right now.':`Dollars over ${!F||fresh(F.w)?'the next 24 hours':'the 24 hours to '+when(F.w+25)} on a ${usd(size)} ${s} in each coin. The dark line is the middle forecast, the wide bar holds 8 cases in 10.${F&&!fresh(F.w)?' This is an old forecast, no newer one could be read.':''}`;
+  const head=z=>`<th scope="col">Coin<th scope="col" class="n">Forecast<th scope="col" class="bar"><div class="${z<50?'r':''}">Range for tomorrow${z==null?'':`<i aria-hidden="true" style="left:${z}%">$0</i>`}</div><th scope="col" class="n">8 in 10 between<th scope="col" class="n">Last payment says<th scope="col" class="n">Past ranges held`;
+  if(!F)return table('#tbl',head(),D.coins.map(c=>`<th scope="row">${c}<td class="n f">${none?'no data':ph('44px')}<td class="bar"><svg viewBox="0 0 100 9" preserveAspectRatio="none" aria-hidden="true">${none?'':'<rect x="30" width="50" y="2.4" height="4.2" fill="var(--wait)"/>'}</svg><td class="n s">${none?'':ph('80px')}<td class="n s" data-l="Last payment">${none?'no data':ph('30px')}<td class="n s" data-l="Held">${held(c)}`));
+  const rows=D.coins.map(c=>({c,q:span(F.f[c]),v:last(c)})).sort((a,b)=>b.q[2]-a.q[2]),lo=Math.min(0,...rows.map(r=>r.q[0])),hi=Math.max(0,...rows.map(r=>r.q[4])),X=v=>(v-lo)/(hi-lo||1)*100,d=cents(lo,hi);
+  table('#tbl',head(X(0)),rows.map(({c,q,v})=>{const r=(i,j,f)=>`<rect x="${X(q[i])}" width="${X(q[j])-X(q[i])}" y="2.4" height="4.2" fill="${f}"/>`;
+    return `<th scope="row">${c}<td class="n f"><b>${usd(q[2],d)}</b><td class="bar"><svg viewBox="0 0 100 9" preserveAspectRatio="none" aria-hidden="true">${r(0,4,'var(--r1)')}${r(1,3,'var(--r2)')}<path d="M${X(0)} 0V9" stroke="var(--edge)" vector-effect="non-scaling-stroke"/><path d="M${X(q[2])} 1.8V7.2" stroke="var(--r3)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><td class="n s" data-l="8 in 10:">${usd(q[0],d)} to ${usd(q[4],d)}<td class="n s" data-l="Last payment">${v==null?S.hl=='wait'?ph('30px'):'no data':usd(amt(v),d)}<td class="n s" data-l="Held">${held(c)}`}));
+}
+function record(){
+  const r=D.record;
+  if(!r){const wait=S.file=='wait';$('#reclead').textContent=wait?'Reading the track record.':'The track record did not load. Reload the page to try again.';$('#daily').innerHTML='';$('#daily').style.minHeight=wait?'':0;return}
+  const worse=r.daily.filter(d=>d[1]<0).length,fr=than(r.over_free??0,1);
+  $('#reclead').textContent=(r.paid_windows?`This is the record of the finished feed. Miners were paid in ${r.paid_windows} of its ${r.windows} hours, and over all of them it had ${fr=='same'?'the same error as':fr+' error than'} my free forecast alone.`:'This is the record of my free forecast alone. No miner was paid under today\'s rules in these days, so none of it is their work.')+` I scored every hour since ${dm(r.since)}, the bad days too, against the plain 24 hour average. The real payment landed inside the 8 in 10 range ${(r.in80*100).toFixed(1)}% of the time, and inside the 5 in 10 range ${(r.in50*100).toFixed(1)}%. The file was made ${ago(D.updated)}.`;
+  if(!r.daily.length)return $('#daily').innerHTML='';
+  const v=r.daily.map(d=>d[1]*100),W=Math.max(280,$('#daily').clientWidth),H=224,L=76,T=8,B=28,hi=Math.max(10,...v)*1.1,lo=Math.min(0,...v)*1.1,Y=y=>T+(hi-y)/(hi-lo)*(H-T-B),bw=(W-L)/v.length,bb=Math.min(24,bw*.66),best=v.indexOf(Math.max(...v)),bad=v.indexOf(Math.min(...v));
+  const s=E('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':`Best day ${dm(r.daily[best][0])}, ${than(v[best]/100)} error. Worst day ${dm(r.daily[bad][0])}, ${than(v[bad]/100)} error.`});
+  const st=[5,10,25,50,100,250,1000].find(k=>(hi-lo)/k<=5)??1e4;for(let k=Math.ceil(lo/st)*st;k<=hi;k+=st)s.append(E('line',{x1:L,x2:W,y1:Y(k),y2:Y(k),stroke:k?'var(--line)':'var(--edge)'}),E('text',{x:L-10,y:Y(k)+4,'text-anchor':'end'},than(k/100)));
+  const each=Math.ceil(v.length*58/(W-L));
+  r.daily.forEach((d,i)=>{const y=v[i],b=E('rect',{x:L+i*bw+(bw-bb)/2,width:bb,y:Math.min(Y(0),Y(y)),height:Math.max(1,Math.abs(Y(y)-Y(0))),fill:y>=0?'var(--ours)':'var(--miss)'});b.append(E('title',{},`${dm(d[0])}: ${than(y/100)} error`));s.append(b);if(i%each==0)s.append(E('text',{x:Math.min(L+i*bw+bw/2,W-20),y:H-6,'text-anchor':'middle'},dm(d[0])))});
+  const p=document.createElement('p');p.className='note';p.style.margin='0 0 14px';p.textContent=`Error against that average, day by day. A bar going up is a day with less error. ${worse?`It was worse on ${worse} of ${v.length} days, in orange.`:`It was better on all ${v.length} days.`}`;$('#daily').replaceChildren(p,s);
+}
+
+const pct=v=>(v>=0?'+':'-')+Math.abs(v*100).toFixed(1)+'%',word=n=>['None','One','Two','Three','Four','Five','Six','Seven','Eight','Nine'][n]??n;
+const ADDS='Adds to the feed'; // the heading over m.adds, for the table and for the phone
+// Who is paid, in words. The chain takes over a new pay list one or two rounds of 72 minutes later, so a fresh saved list is newer than the chain.
+// Once the saved record is more than 4 hours old, or the chain pays someone who was still in the trial then, only the chain counts.
+function paidlead(){
+  const M=D.miners,t=[];
+  if(!M.length)t.push('The pay goes to the miners that cut the error of the finished feed, and follows how much each one cuts.');
+  else{
+    const who=f=>M.filter(m=>f(m)>.005).sort((a,b)=>f(b)-f(a)).map(named),chain=who(pay),ahead=M.some(m=>pay(m)>.005&&m.counted<(D.rules?.trial??120)),on=now()-D.updated/3600<4&&!ahead?who(m=>m.weight):chain,late=D.share&&on.join()!=chain.join(),tr=M.filter(trying),mine=M.filter(m=>m.ours).length,bad=M.filter(m=>m.ours&&m.what.startsWith('cheat')).length,join=Math.round((D.rules?.join??.04)*100);
+    t.push(on.length?`${list(on)} ${on.length>1?'are':'is'} paid right now. The pay follows how much error each miner cuts from the finished feed, on top of my free forecast.`
+      :`Nobody, right now. To get in, a miner has to cut at least ${join}% of my free forecast's error and beat the simple averages too. None has shown that yet. `+(late?'':'So the pay is burned. ')+(D.live?.by=='miners'?'':'The forecast on the front page is the free one.'));
+    if(late)t[0]+=` The chain is an hour or two behind the list, so for now it ${chain.length?'still pays '+list(chain):'burns the pay'}.${on.length?'':' After that the pay is burned.'}`;
+    let more='';
+    if(tr.length==1){const m=tr[0],at=Math.floor(D.updated/3600),paid=at-1+D.rules.trial-m.sent+27; // the last forecast it needs is scored 27 hours after its hour began
+      more=`${named(m)} is in its trial. By ${when(at)} it had sent ${m.sent} of the ${D.rules.trial} hours it needs`+(paid>now()?`, so the earliest it can be paid is about ${fmt(paid,{day:'numeric',month:'long'})}. `:'. ')}
+    else if(tr.length)more=`${list(tr.map(named))} are in their trial. `;
+    t.push(more+(mine==M.length?`I run all ${mine} miners in this table.`:`I run ${mine} of the ${M.length} miners in this table.`)+(bad?` ${word(bad)} of ${mine==M.length?'them':'mine'} ${bad>1?'are cheats':'is a cheat'}, there to test the rules.`:''));
+  }
+  $('#paidlead').replaceChildren(...t.map(x=>{const p=document.createElement('p');p.className='lead';p.textContent=x;return p}));
+  const h2=M.find(m=>m.name=='honest2'),j=D.rules?.join; // mine.py as it comes is honest2's model
+  if(h2&&j&&h2.adds<j)$('#asis').textContent=`As it comes it sends the same as honest2, which adds ${(Math.max(0,h2.adds)*100).toFixed(1)}% to the feed. It takes ${Math.round(j*100)}% to get in, so it earns nothing.`;
+}
+function miners(){
+  paidlead();
+  const err='Error against the free forecast',head='<th scope="col">Miner<th scope="col">What it does<th scope="col" class="n">'+err+'<th scope="col" class="n">'+ADDS+'<th scope="col" class="n">Share of pay',safe=x=>String(x).replace(/[<>&"]/g,c=>`&#${c.charCodeAt(0)};`);
+  if(!D.miners.length)return table('#miners',head,S.file=='wait'?Array(7).fill(`<th scope="row">${ph('70px')}<span class="tag">${ph('110px')}</span><td>${ph('60%')}<td class="n">${ph('60px')}<td class="n">${ph('50px')}<td class="n share">${ph('34px')}`):['<td colspan="5">The list of miners did not load. Reload the page to try again.']);
+  const wait=S.chain=='wait'&&!S.slow,rows=[...D.miners].sort((a,b)=>pay(b)-pay(a)).map(m=>{const few=m.counted<24,w=pay(m);
+    return `<th scope="row">${safe(m.name)}<span class="tag">${safe(m.hotkey.length>12?m.hotkey.slice(0,6)+'\u2026'+m.hotkey.slice(-4):m.hotkey+'\u2026')}${m.ours==null?'':m.ours?', mine':', not mine'}</span><td>${safe(m.what||'run by someone else')}<td class="n" data-l="${err}">${few?'new':than(m.score,1)}<td class="n" data-l="${ADDS}">${trying(m)?`in trial, ${m.sent} of ${D.rules.trial} hours`:few?'waiting':pct(m.adds)}<td class="n share" data-l="Pay">${wait?ph('34px'):`<b>${Math.round(w*100)}%</b>`}`});
+  // Pay that nobody earned. Until the chain answers, the saved record can only say whether that is all of it.
+  const lost=D.share?D.burned:D.miners.some(pay)?0:1;
+  if(lost>.005&&!wait)rows[lost>.5?'unshift':'push'](`<th scope="row">burned<td>nobody earned this pay, so the chain destroys it<td class="n"><td class="n"><td class="n share" data-l="Pay"><b>${Math.round(lost*100)}%</b>`);
+  table('#miners',head,rows);
+  const old=`${D.record?`my saved record, up to ${when(D.record.to)}`:'my saved record'}`,t=[S.chain=='wait'&&!S.slow?'Reading the pay from the chain.':D.share?`Share of pay is what the chain pays right now. The other columns come from ${old}.`:`The chain did not answer yet, so all of this comes from ${old}.`,
+    'What a miner adds is the error it cuts when it is mixed into the feed, so one that is worse alone can still add a little.'];
+  if(D.miners.some(m=>m.ours&&m.what=='sends the free forecast as it is'&&than(m.score,1)!='same'))t.push('honest1 sent the plain 24 hour average until 23\u00a0December, and those hours still count in its numbers.');
+  let n=$('#from');if(!n){n=document.createElement('p');n.id='from';n.className='note';$('#miners').after(n)}n.textContent=t.join(' ');
+}
+for(const pre of document.querySelectorAll('pre')){ // one line per command, so a wrapped command still reads as one, and a copy button
+  const text=pre.textContent.trim(),box=document.createElement('div'),b=document.createElement('button');box.className='code';pre.replaceWith(box);
+  pre.replaceChildren(...text.split('\n').map(l=>{const s=document.createElement('span');for(const w of l.split(' ')){const i=document.createElement('i');i.textContent=w;s.append(i,' ')}return s}));
+  Object.assign(b,{type:'button',className:'lnk copy',textContent:'Copy'});b.setAttribute('aria-label','Copy these commands');box.append(b,pre);
+  b.onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(text)}catch{ok=false;getSelection().selectAllChildren(pre)}b.textContent=ok?'Copied':'Selected, press Ctrl C';$('#said').textContent=b.textContent;setTimeout(()=>b.textContent='Copy',1800)};
+}
+// The parts above a link's target grow while the data loads, so go to it once more when they are filled, unless the reader has moved on.
+let moved=!location.hash;for(const e of ['wheel','touchstart','keydown','mousedown'])addEventListener(e,()=>moved=true,{once:true,passive:true});
+const changed=()=>{all();record();miners();if(!moved&&![S.file,S.chain,S.hl].includes('wait')){moved=true;document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'})}};
+controls(all);let W0=innerWidth,rt;addEventListener('resize',()=>{if(innerWidth==W0)return;W0=innerWidth;clearTimeout(rt);rt=setTimeout(record,120)});
+load({changed,onpause(){}});changed();
+</script>
+</body>
+</html>
